@@ -1,0 +1,94 @@
+/* Tema visual Arah Kampus.
+   Dimuat SETELAH app.css: hanya menimpa warna, bayangan, dan detail kecil.
+   Struktur tata letak tidak berubah. */
+
+:root{
+  --ink:#111633;
+  --pri:#3d4cc4;
+  --pri-d:#323fa8;
+  --pri-l:#edf0fd;
+  --bg:#f4f5fa;
+  --card:#ffffff;
+  --line:#e4e7f2;
+  --txt:#1b1f36;
+  --mut:#5a6080;
+  --amber:#e8a317;
+  --green:#12a37f;
+  --red:#d1495b;
+  --blue:#2f7fc1;
+  --sh:0 1px 2px rgba(17,22,51,.04),0 16px 32px -20px rgba(17,22,51,.22);
+  --sh-hover:0 2px 4px rgba(17,22,51,.05),0 22px 40px -22px rgba(17,22,51,.30);
+}
+
+/* latar: dua cahaya lembut (indigo dan hijau pucat) di atas abu-abu sangat terang */
+body{
+  background:
+    radial-gradient(1000px 480px at 100% -10%, #e4e8fb 0%, rgba(228,232,251,0) 70%),
+    radial-gradient(760px 420px at -12% 105%, #e8f5f1 0%, rgba(232,245,241,0) 70%),
+    var(--bg);
+  background-attachment:fixed;
+  color:var(--txt);
+}
+
+/* tipografi */
+h1,h2,h3,h4{color:var(--ink);letter-spacing:-.015em}
+h1{letter-spacing:-.025em}
+.ph p,.muted{color:var(--mut)}
+
+/* judul di dalam hero (latar gelap) harus putih */
+.hero h1,.hero h2,.hero h3{color:#fff}
+.hero p{color:#cdd3f7}
+
+/* navbar */
+.top{background:rgba(255,255,255,.92);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(17,22,51,.02)}
+.top .bar{display:flex;align-items:center;gap:14px;padding:14px 24px;background:none;border-radius:0;height:auto;transition:none;box-shadow:none}
+.brand{color:var(--ink)}
+.links{gap:2px}
+.links>a:not(.btn){color:var(--mut);white-space:nowrap;padding:8px 10px;border-radius:10px;transition:background .15s,color .15s}
+.links>a:not(.btn):hover,.links>a.on{background:var(--pri-l);color:var(--pri-d)}
+.links .me{white-space:nowrap;max-width:190px;overflow:hidden;text-overflow:ellipsis;margin-right:4px;color:var(--ink)}
+
+/* kartu: lebih melengkung dan lega, dengan sedikit gerak saat disorot */
+.card,.tcard,.stats,.dt{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh)}
+.card,.tcard{transition:box-shadow .2s ease,transform .2s ease}
+.card:hover,.tcard:hover{box-shadow:var(--sh-hover)}
+.pc{border-radius:18px;border-color:var(--line);box-shadow:var(--sh);transition:transform .2s ease,box-shadow .2s ease}
+.pc:hover{transform:translateY(-3px);box-shadow:var(--sh-hover)}
+
+/* tabel: header berupa label kecil berhuruf kapital */
+table.t th{background:#f6f7fc;color:#5a6080;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+table.t td{border-top-color:#eef0f7}
+table.t tbody tr:hover{background:#f8f9ff}
+
+/* bilah progres: gradasi indigo */
+.trk{background:#eceef7;border-radius:99px}
+.trk .bar{background:linear-gradient(90deg,#3d4cc4,#6f7ee8);border-radius:99px}
+
+/* formulir */
+.fld label.l{color:#2c3358}
+.fld input[type=text],.fld input[type=password],.fld input[type=number],.fld select,.fld textarea{background:#fbfbfe;border-color:#dfe3f0}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--pri);box-shadow:0 0 0 4px rgba(61,76,196,.12)}
+
+/* tombol: warna teks ditetapkan per varian agar tidak tertimpa .btn umum */
+.btn{border-color:#dde1ef;color:#22284a}
+.btn:hover{background:var(--pri-l);border-color:#c5cbf0;color:var(--pri-d)}
+.btn.btn-p{background:linear-gradient(135deg,#3d4cc4,#5a68dc);border-color:#3d4cc4;color:#fff;box-shadow:0 10px 20px -12px rgba(61,76,196,.7)}
+.btn.btn-p:hover{background:linear-gradient(135deg,#323fa8,#4d5bd0);border-color:#323fa8;color:#fff}
+.btn.btn-r{background:#fdeef0;border-color:#f5cdd3;color:#9c2a3b}
+.btn.btn-r:hover{background:#fbdfe4;color:#9c2a3b}
+.btn.btn-w{background:#fff8e8;border-color:#f3e0ae;color:#7d5508}
+.btn.btn-w:hover{background:#fdefcc;color:#7d5508}
+
+/* lencana dan peringatan */
+.al-y{background:#fff8e8;color:#7d5508;border-color:#f3e0ae;border-radius:14px}
+.al-g{background:#e9f7f2;color:#0b6b54;border-color:#c4e8dd;border-radius:14px}
+.al-r{background:#fdeef0;color:#9c2a3b;border-color:#f5cdd3;border-radius:14px}
+
+/* kotak "Eksplorasi Jalur Karier" */
+.info-explore{background:linear-gradient(135deg,var(--pri-l),#f8f9ff);border:1px solid #d9dffa;box-shadow:var(--sh)}
+.info-icon{background:linear-gradient(135deg,#4150d0,#6b78e6);box-shadow:0 8px 18px rgba(61,76,196,.22)}
+.info-content strong{color:var(--ink)}
+.info-content p{color:var(--mut)}
+
+/* footer */
+.foot{color:var(--mut);border-top-color:var(--line)}
