@@ -165,9 +165,21 @@ if($kembar){ ?>
 </div>
 
 <?php include 'partials/ringkasan_ai.php'; ?>
+<div class="tabs" role="tablist" aria-label="Isi hasil">
+	<button type="button" role="tab" data-t="peringkat" aria-selected="true">Peringkat</button>
+	<button type="button" role="tab" data-t="risiko" aria-selected="false">Risiko &amp; realita</button>
+	<button type="button" role="tab" data-t="karier" aria-selected="false">Karier</button>
+	<button type="button" role="tab" data-t="baca" aria-selected="false">Cara membaca</button>
+	<button type="button" role="tab" data-t="detail" aria-selected="false">Detail hitungan</button>
+</div>
+<div class="tabpane" id="t-risiko" hidden>
 <?php include 'partials/realita.php'; ?>
 <?php include 'partials/risiko.php'; ?>
+</div>
+<div class="tabpane" id="t-karier" hidden>
 <?php include 'partials/karier.php'; ?>
+</div>
+<div class="tabpane" id="t-baca" hidden>
 
 <div class="grid g2">
 	<div class="card">
@@ -192,6 +204,8 @@ if($kembar){ ?>
 	</div>
 </div>
 
+</div>
+<div class="tabpane" id="t-peringkat">
 <?php
 function rentang_tag($d){
 	global $det;
@@ -234,6 +248,8 @@ if(count($data) > $TOP){ ?>
 </details>
 <?php } ?>
 
+</div>
+<div class="tabpane" id="t-detail" hidden>
 <h2 style="font-size:18px;margin:30px 0 4px">Rincian perhitungan</h2>
 <p class="muted" style="margin-bottom:12px">Matriks menampilkan 30 prodi teratas dari <?php echo $totalAlt ?> alternatif. Seluruh alternatif ikut dihitung.</p>
 <details class="dt"><summary>AHP: matriks perbandingan berpasangan</summary>
@@ -268,4 +284,33 @@ if(count($data) > $TOP){ ?>
 	<?php foreach(array_slice($data, 0, 30) as $d){ echo '<tr><td>' . $d['rank'] . '</td><td>' . h($d['nama'] . ' (' . $d['pt'] . ')') . '</td><td class="r">' . number_format($d['dplus'], 4) . '</td><td class="r">' . number_format($d['dmin'], 4) . '</td><td class="r"><b>' . number_format($d['v'], 4) . '</b></td></tr>'; } ?>
 	</tbody></table></div>
 </details>
+</div>
+<?php if(!is_admin()){
+	$rq = $db->prepare("select id, dibuat, top_prodi from analisis where id_user=? order by id desc limit 5"); $rq->execute(array(user()['id']));
+	$riw = $rq->fetchAll();
+	if(count($riw) > 1){ ?>
+<details class="dt" style="margin-top:24px"><summary>Riwayat analisis (<?php echo count($riw) ?>)</summary>
+	<div class="tw"><table class="t"><tbody>
+	<?php foreach($riw as $rw){ ?>
+		<tr><td><?php echo h(date('d M Y, H:i', strtotime($rw['dibuat']))) ?></td><td><b><?php echo h($rw['top_prodi']) ?></b></td><td class="r"><a class="btn btn-s" href="hasil.php?id=<?php echo (int)$rw['id'] ?>">Lihat</a></td></tr>
+	<?php } ?>
+	</tbody></table></div>
+</details>
+<?php } } ?>
+<script>
+(function(){
+	var tabs = document.querySelectorAll('.tabs button'), panes = document.querySelectorAll('.tabpane');
+	function show(k){
+		var ada = false;
+		Array.prototype.forEach.call(panes, function(p){ if(p.id === 't-' + k){ ada = true; } });
+		if(!ada){ k = 'peringkat'; }
+		Array.prototype.forEach.call(panes, function(p){ p.hidden = (p.id !== 't-' + k); });
+		Array.prototype.forEach.call(tabs, function(b){ b.setAttribute('aria-selected', b.getAttribute('data-t') === k ? 'true' : 'false'); });
+	}
+	Array.prototype.forEach.call(tabs, function(b){
+		b.addEventListener('click', function(){ var k = b.getAttribute('data-t'); show(k); if(history.replaceState){ history.replaceState(null, '', '#' + k); } });
+	});
+	show((location.hash || '').replace('#', ''));
+})();
+</script>
 <?php include 'partials/footer.php'; ?>

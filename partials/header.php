@@ -5,9 +5,11 @@ $nav   = isset($nav) ? $nav : '';
 $u = user();
 $menu = array();
 if($u && $u['role'] === 'admin'){
-	$menu = array('admin' => array('admin.php', 'Dasbor'), 'kriteria' => array('kriteria.php', 'Kriteria'), 'pt' => array('pt.php', 'Kampus'), 'program' => array('program.php', 'Program'), 'karier' => array('karier.php', 'Karier'), 'prodi' => array('prodi.php', 'Prodi'), 'siswa' => array('siswa.php', 'Siswa'), 'metode' => array('metode.php', 'Metode'));
+	$menu = array('admin' => array('admin.php', 'Dasbor'),
+		'data' => array('label' => 'Data', 'anak' => array('pt' => array('pt.php', 'Kampus'), 'program' => array('program.php', 'Program'), 'prodi' => array('prodi.php', 'Prodi'), 'karier' => array('karier.php', 'Karier'), 'verifikasi' => array('verifikasi.php', 'Verifikasi PDDikti'), 'impor' => array('impor.php', 'Impor CSV'))),
+		'kriteria' => array('kriteria.php', 'Kriteria'), 'siswa' => array('siswa.php', 'Siswa'), 'metode' => array('metode.php', 'Metode'));
 } else if($u){
-	$menu = array('dashboard' => array('dashboard.php', 'Beranda'), 'riasec' => array('riasec.php', 'Tes Minat'), 'profil' => array('profil.php', 'Data Diri'), 'ahp' => array('ahp.php', 'Prioritas'), 'hasil' => array('hasil.php', 'Hasil'), 'karier' => array('karier_jalur.php', 'Karier') , 'bakat' => array('bakat.php', 'Cocok Bakat'),'bandingkan' => array('bandingkan.php', 'Bandingkan'), 'metode' => array('metode.php', 'Metode'));
+	$menu = array('profil' => array('profil.php', 'Profil'), 'ahp' => array('ahp.php', 'Prioritas'), 'hasil' => array('hasil.php', 'Hasil'), 'bandingkan' => array('bandingkan.php', 'Bandingkan'), 'karier' => array('karier_jalur.php', 'Karier'), 'bakat' => array('bakat.php', 'Cocok Bakat'), 'metode' => array('metode.php', 'Metode'));
 } else {
 	$menu = array('home' => array('index.php', 'Beranda'), 'metode' => array('metode.php', 'Metode'));
 }
@@ -21,6 +23,7 @@ if($u && $u['role'] === 'admin'){
 	<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 	<link href="assets/css/app.css" rel="stylesheet">
 	<link href="assets/css/tema.css" rel="stylesheet">
+	<link href="assets/css/baru.css" rel="stylesheet">
 </head>
 <body>
 <header class="top">
@@ -31,9 +34,14 @@ if($u && $u['role'] === 'admin'){
 		</a>
 		<button class="burger" id="burger" aria-label="Menu"><?php echo ico('menu') ?></button>
 		<nav class="links" id="links">
-			<?php foreach($menu as $key => $m){ ?>
+			<?php foreach($menu as $key => $m){
+				if(isset($m['anak'])){ ?>
+				<details class="dd<?php echo isset($m['anak'][$nav]) ? ' on' : '' ?>"><summary><?php echo $m['label'] ?></summary><div class="ddm">
+					<?php foreach($m['anak'] as $k2 => $m2){ ?><a href="<?php echo $m2[0] ?>" class="<?php echo $nav === $k2 ? 'on' : '' ?>"><?php echo $m2[1] ?></a><?php } ?>
+				</div></details>
+			<?php } else { ?>
 				<a href="<?php echo $m[0] ?>" class="<?php echo $nav === $key ? 'on' : '' ?>"><?php echo $m[1] ?></a>
-			<?php } ?>
+			<?php } } ?>
 			<?php if($u){ ?>
 				<span class="sp"></span>
 				<span class="me"><?php echo h($u['nama']) ?></span>

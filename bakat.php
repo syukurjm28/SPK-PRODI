@@ -51,7 +51,7 @@ include 'partials/header.php';
 </div>
 
 <?php if(!$sr){ ?>
-	<div class="card empty">Kamu belum mengisi tes minat (RIASEC). Ini memakan sekitar 3 menit.<br><br>
+	<div class="card empty"><div class="empty-ico"><?php echo ico('user') ?></div><b>Kamu belum mengisi tes minat (RIASEC)</b><br>Tes ini memakan sekitar 3 menit.<br><br>
 		<a class="btn btn-p" href="riasec.php">Mulai tes minat</a></div>
 <?php } else {
 	$siswa = bakat_vektor_siswa($sr);
@@ -104,6 +104,7 @@ include 'partials/header.php';
 					</div>
 					<div class="bk-skor"><?php echo round($h['skor'] * 100) ?>%</div>
 				</div>
+				<span class="trk" style="margin-top:10px"><span class="bar" style="width:<?php echo round($h['skor'] * 100) ?>%"></span></span>
 			</a>
 		<?php } ?>
 		</div>

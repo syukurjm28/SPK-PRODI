@@ -23,11 +23,11 @@ if(is_post()){
 }
 
 $rs = riasec_ambil($db, $u['id']);
-$judul = 'Tes Minat (RIASEC)'; $nav = 'riasec';
+$judul = 'Tes Minat (RIASEC)'; $nav = 'profil';
 include 'partials/header.php';
 ?>
 <div class="ph"><div><h1>Tes Minat (RIASEC)</h1><p>24 pernyataan singkat untuk mengenali tipe minatmu. Tidak ada jawaban benar atau salah.</p></div></div>
-<?php $langkah_aktif = 'riasec'; include 'partials/langkah.php'; ?>
+<?php $langkah_aktif = 'profil'; include 'partials/langkah.php'; ?>
 
 <?php if($rs){
 	$kode = $rs['kode'];
@@ -39,7 +39,8 @@ include 'partials/header.php';
 ?>
 <div class="grid g2">
 	<div class="card">
-		<h2>Kode kamu: <?php echo h($kode) ?></h2>
+		<h2>Kode kamu</h2>
+		<div class="kode-tiles"><?php foreach(str_split($kode) as $c){ ?><span class="kode-tile"><?php echo h($c) ?></span><?php } ?></div>
 		<p class="muted" style="margin-bottom:14px">Diperbarui <?php echo h(date('d M Y', strtotime($rs['tgl']))) ?>. Skor tiap tipe (4-20):</p>
 		<?php
 		$urut = $rs['skor']; arsort($urut);
@@ -63,18 +64,12 @@ include 'partials/header.php';
 
 <?php if($err){ ?><div class="alert al-y"><?php echo h($err) ?></div><?php } ?>
 <?php if($rs && !$err){ echo '<details class="dt"><summary>Ulangi tes</summary><div style="padding:20px">'; } else { echo '<div class="card">'; } ?>
-<style>
-.rq{padding:12px 0;border-bottom:1px solid #eceef5}
-.rq p{margin:0 0 8px;font-size:15px}
-.rq .sk{display:flex;gap:8px;flex-wrap:wrap}
-.rq label{display:flex;align-items:center;gap:5px;padding:6px 12px;border:1px solid #d9dce8;border-radius:999px;cursor:pointer;font-size:14px}
-.rq input:checked+span{font-weight:700}
-</style>
 <form method="post">
 	<?php echo csrf_field() ?>
+	<div class="rprog" role="status"><span class="trk"><span class="bar" id="rbar" style="width:0"></span></span><b id="rcount">0/<?php echo count($butir) ?></b></div>
 	<p class="muted" style="margin-bottom:6px">Seberapa kamu setuju dengan pernyataan berikut? <b>1</b> = sangat tidak setuju, <b>3</b> = netral, <b>5</b> = sangat setuju.</p>
 	<?php foreach($butir as $n => $b){ ?>
-	<div class="rq"><p><?php echo ($n + 1) . '. ' . h($b[1]) ?></p><div class="sk">
+	<div class="rq<?php echo ($err && !isset($isi[$n])) ? ' blm' : '' ?>" id="q<?php echo $n ?>"><p><?php echo ($n + 1) . '. ' . h($b[1]) ?></p><div class="sk">
 		<?php for($v = 1; $v <= 5; $v++){ ?>
 		<label><input type="radio" name="q[<?php echo $n ?>]" value="<?php echo $v ?>"<?php echo (isset($isi[$n]) && (int)$isi[$n] === $v) ? ' checked' : '' ?>><span><?php echo $v ?></span></label>
 		<?php } ?>
@@ -82,5 +77,18 @@ include 'partials/header.php';
 	<?php } ?>
 	<div class="fa" style="margin-top:18px"><button class="btn btn-p">Simpan &amp; lihat profil</button></div>
 </form>
+<script>
+(function(){
+	var rq = document.querySelectorAll('.rq'), bar = document.getElementById('rbar'), cnt = document.getElementById('rcount');
+	if(!rq.length || !bar){ return; }
+	function hitung(){
+		var n = 0; Array.prototype.forEach.call(rq, function(r){ if(r.querySelector('input:checked')){ n++; r.classList.remove('blm'); } });
+		bar.style.width = (n / rq.length * 100) + '%'; cnt.textContent = n + '/' + rq.length;
+	}
+	Array.prototype.forEach.call(rq, function(r){ r.addEventListener('change', hitung); });
+	hitung();
+	var b = document.querySelector('.rq.blm'); if(b){ b.scrollIntoView({block: 'center'}); }
+})();
+</script>
 <?php if($rs && !$err){ echo '</div></details>'; } else { echo '</div>'; } ?>
 <?php include 'partials/footer.php'; ?>

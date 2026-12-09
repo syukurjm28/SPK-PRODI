@@ -116,10 +116,10 @@ include 'partials/header.php';
 		<a class="btn btn-p" href="dashboard.php">Mulai dari Beranda</a></div>
 <?php } else { ?>
 
-<div class="card" style="margin-bottom:20px">
-	<form method="get">
+<details class="dt pick" style="margin-bottom:20px"<?php echo $salahPilih ? ' open' : '' ?>>
+	<summary>Pilih prodi <span class="muted">(<?php echo count($terpilih) ?> dipilih, maksimal <?php echo $maksPilih ?>)</span></summary>
+	<div class="pick-body"><form method="get" id="bndForm">
 		<?php if($id){ ?><input type="hidden" name="id" value="<?php echo (int)$id ?>"><?php } ?>
-		<b>Pilih prodi</b> <span class="muted">(maksimal <?php echo $maksPilih ?>)</span>
 		<div class="bnd-grid">
 			<?php
 			$dipilihIds = array();
@@ -136,8 +136,19 @@ include 'partials/header.php';
 			<?php } ?>
 		</div>
 		<button class="btn btn-p" type="submit"><?php echo ico('play') ?>Bandingkan</button>
-	</form>
-</div>
+	</form></div>
+</details>
+<script>
+(function(){
+	var f = document.getElementById('bndForm'); if(!f){ return; }
+	var cb = Array.prototype.slice.call(f.querySelectorAll('input[type=checkbox]')), maks = <?php echo (int)$maksPilih ?>;
+	function cek(){
+		var n = cb.filter(function(c){ return c.checked; }).length;
+		cb.forEach(function(c){ c.disabled = (n >= maks && !c.checked); c.parentNode.classList.toggle('mati', c.disabled); });
+	}
+	cb.forEach(function(c){ c.addEventListener('change', cek); }); cek();
+})();
+</script>
 
 <?php if($kelebihan){ ?>
 <div class="alert al-y">Kamu memilih lebih dari <?php echo $maksPilih ?> prodi. Hanya <?php echo $maksPilih ?> pertama yang ditampilkan.</div>
@@ -175,7 +186,7 @@ include 'partials/header.php';
 
 <div class="tcard"><div class="tw"><table class="t bnd">
 	<thead><tr><th>Aspek</th>
-		<?php foreach($terpilih as $d){ ?><th><?php echo h($d['nama']) ?><br><span class="muted"><?php echo h($d['pt']) ?></span></th><?php } ?>
+		<?php foreach($terpilih as $i => $d){ $menang = in_array($i, $bestV, true); ?><th class="<?php echo $menang ? 'win' : '' ?>"><?php echo $menang ? '<span class="badge b-top">V tertinggi</span><br>' : '' ?><?php echo h($d['nama']) ?><br><span class="muted"><?php echo h($d['pt']) ?></span></th><?php } ?>
 	</tr></thead>
 	<tbody>
 		<tr><td class="kr"><b>Peringkat</b></td>

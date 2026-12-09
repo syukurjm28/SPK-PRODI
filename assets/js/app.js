@@ -73,3 +73,10 @@
 	sliders.forEach(function(el){ el.addEventListener('input', render); });
 	render();
 })();
+
+// menu admin berkelompok: tutup saat klik di luar
+(function(){
+	document.addEventListener('click', function(e){
+		Array.prototype.forEach.call(document.querySelectorAll('details.dd[open]'), function(d){ if(!d.contains(e.target)){ d.removeAttribute('open'); } });
+	});
+})();

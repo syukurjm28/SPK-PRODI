@@ -37,7 +37,7 @@ if(is_post()){
 $judul = 'Masuk'; $nav = '';
 include 'partials/header.php';
 ?>
-<div class="card narrow">
+<div class="card narrow auth"><div class="auth-ico"><?php echo ico('user') ?></div>
 	<h2 style="font-size:22px;margin-bottom:4px">Selamat datang kembali</h2>
 	<p class="muted" style="margin-bottom:20px">Masuk untuk melanjutkan analisis prodi.</p>
 	<?php if($err != ''){ ?><div class="alert al-r"><?php echo h($err) ?></div><?php } ?>

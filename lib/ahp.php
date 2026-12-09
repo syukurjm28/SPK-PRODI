@@ -80,3 +80,26 @@ function ahp_hitung($A){
 		'lambda' => $lambda, 'ci' => $ci, 'ri' => $ri, 'cr' => $cr, 'konsisten' => ($cr <= 0.1),
 	);
 }
+
+// ================= Mode Prioritas cepat (slider 1-9 per kriteria) =================
+// Dua bobot kepentingan (1-9) diubah menjadi satu nilai skala slider -8..8 yang sama dengan mode Lanjutan,
+// sehingga seluruh alur sesudahnya (tabel ahp_banding, ahp_hitung, TOPSIS) tidak berubah.
+// Rasio dibulatkan ke skala Saaty (1-9), jadi matriks hampir konsisten (pada uji acak CR < 0,03), bukan pasti 0.
+function ahp_skala_dari_bobot($wi, $wj){
+	$wi = max(1.0, (float)$wi); $wj = max(1.0, (float)$wj);
+	$r = $wi / $wj;
+	if($r >= 1){ return -min(8, (int)round($r) - 1); }
+	return min(8, (int)round(1 / $r) - 1);
+}
+
+// Gaya cepat: bobot 1-9 menurut jenis sumber kriteria (kriteria kustom atau yang tidak disebut = 5).
+// Angka-angkanya pilihan perancang (bukan standar baku); ubah di sini bila perlu.
+function ahp_preset_daftar(){
+	return array(
+		'seimbang'  => array('nama' => 'Seimbang', 'w' => array()),
+		'karier'    => array('nama' => 'Karier & gaji', 'w' => array('prospek' => 9, 'gaji' => 9, 'minat' => 6, 'akademik' => 4, 'akreditasi' => 5, 'biaya' => 3, 'persaingan' => 3, 'lokasi' => 2)),
+		'hemat'     => array('nama' => 'Hemat biaya', 'w' => array('biaya' => 9, 'lokasi' => 6, 'persaingan' => 5, 'akreditasi' => 5, 'minat' => 5, 'akademik' => 4, 'prospek' => 4, 'gaji' => 3)),
+		'dekat'     => array('nama' => 'Dekat rumah', 'w' => array('lokasi' => 9, 'biaya' => 6, 'minat' => 5, 'akademik' => 5, 'akreditasi' => 4, 'persaingan' => 4, 'prospek' => 4, 'gaji' => 3)),
+		'akademik'  => array('nama' => 'Nilai akademik', 'w' => array('akademik' => 9, 'minat' => 7, 'akreditasi' => 6, 'persaingan' => 5, 'prospek' => 4, 'gaji' => 3, 'biaya' => 3, 'lokasi' => 3)),
+	);
+}

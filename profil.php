@@ -49,24 +49,27 @@ if(is_post()){
 		foreach($rumpun as $r){ $b->execute(array($uid, $r['id'], $minat[$r['id']])); }
 		$db->prepare("update users set pref_provinsi=?, pref_kota=? where id=?")->execute(array($pref === '' ? null : $pref, $prefKota === '' ? null : $prefKota, $uid));
 		simpan_filter($db, $uid, isset($_POST['f_jenis']) ? $_POST['f_jenis'] : '', isset($_POST['f_prov']) ? $_POST['f_prov'] : array());
-		flash('Data diri tersimpan.');
+		flash('Profil tersimpan.');
 		$st = status_siswa($db, $uid);
-		redirect($st['ahp'] ? 'dashboard.php' : 'ahp.php');
+		redirect($st['ahp'] ? 'hasil.php' : 'ahp.php');
 	}
 }
 $rs = riasec_ambil($db, $uid);
 $rr = $rs ? riasec_per_rumpun($db, $rs) : array();   // keselarasan RIASEC per rumpun (petunjuk saja, tidak memengaruhi hitungan)
 $label = array(1 => 'Tidak tertarik', 2 => 'Kurang', 3 => 'Biasa', 4 => 'Tertarik', 5 => 'Sangat tertarik');
-$judul = 'Data Diri'; $nav = 'profil';
+$judul = 'Profil'; $nav = 'profil';
 include 'partials/header.php';
 ?>
-<div class="ph"><div><h1>Data Diri</h1><p>Nilai rapor dan minatmu dipakai untuk menghitung dua kriteria personal: kesesuaian akademik dan kesesuaian minat.</p></div></div>
+<div class="ph"><div><h1>Profil</h1><p>Satu halaman, sekitar 4 menit: nilai rapor, minat bidang, dan preferensi kampus. Dipakai untuk kriteria kesesuaian akademik, minat, dan lokasi.</p></div></div>
 <?php $langkah_aktif = 'profil'; include 'partials/langkah.php'; ?>
 <?php if($err != ''){ ?><div class="alert al-r"><?php echo h($err) ?></div><?php } ?>
+<?php if(!$rs){ ?>
+<div class="al-next"><div><b>Tes minat RIASEC (opsional, 3 menit)</b><br><span>Memberi petunjuk keselarasan tiap bidang di bawah dan kartu realita di halaman Hasil. Simpan profilmu dulu bila sudah mengisi, lalu kembali ke sini.</span></div><div><a class="btn btn-s" href="riasec.php">Ikuti tes</a></div></div>
+<?php } ?>
 <form method="post">
 	<?php echo csrf_field() ?>
 	<div class="card">
-		<h2>Nilai rapor</h2>
+		<h2>1. Nilai rapor</h2>
 		<p class="muted" style="margin-bottom:18px">Isi rata-rata nilai rapor (semester 1-5) tiap mata pelajaran, skala 0-100.</p>
 		<div class="nilai-grid">
 			<?php foreach($mapel as $m){ ?>
@@ -76,31 +79,10 @@ include 'partials/header.php';
 		</div>
 	</div>
 	<div class="card">
-		<h2>Wilayah kuliah pilihan</h2>
-		<p class="muted" style="margin-bottom:14px">Dipakai untuk kriteria Lokasi Kampus: kampus di wilayah pilihanmu mendapat nilai lebih tinggi.</p>
-		<div class="fld" style="max-width:360px"><select name="pref_provinsi" aria-label="Wilayah kuliah">
-			<option value="">Tidak ada preferensi</option>
-			<?php foreach($wilayah as $w){ ?><option value="<?php echo h($w) ?>" <?php echo $pref === $w ? 'selected' : '' ?>><?php echo h($w) ?></option><?php } ?>
-		</select></div>
-		<div class="fld" style="max-width:360px;margin-top:14px"><label class="l" for="pk">Kota/kabupaten pilihan (opsional)</label>
-			<select id="pk" name="pref_kota">
-				<option value="">Tidak ada preferensi</option>
-				<?php foreach($kotaOpsi as $pv => $ks){ ?><optgroup label="<?php echo h($pv) ?>"><?php foreach($ks as $k){ ?><option value="<?php echo h($k) ?>" <?php echo $prefKota === $k ? 'selected' : '' ?>><?php echo h($k) ?></option><?php } ?></optgroup><?php } ?>
-			</select>
-			<small>Kampus di kota/kabupaten ini mendapat nilai Lokasi tertinggi; kampus lain di provinsi yang sama berada di bawahnya.</small></div>
-	</div>
-	<div class="card">
-		<h2>Saring kampus</h2>
-		<p class="muted" style="margin-bottom:16px">Batasi daftar rekomendasi. Prodi di luar filter tidak ikut dihitung. Berbeda dengan wilayah pilihan di atas yang hanya menambah skor Lokasi.</p>
-		<?php include 'partials/filter_kampus.php'; ?>
-	</div>
-	<div class="card">
-		<h2>Minat bidang studi</h2>
+		<h2>2. Minat bidang studi</h2>
 		<p class="muted" style="margin-bottom:8px">Seberapa tertarik kamu pada tiap bidang? (1 = tidak tertarik, 5 = sangat tertarik)</p>
-		<?php if(!$rs){ ?>
-		<div class="alert al-y" style="margin:10px 0">Kamu belum mengikuti tes minat RIASEC. <a href="riasec.php"><b>Ikuti tes singkat</b></a> (data di halaman ini tidak hilang bila kamu simpan dulu), lalu kembali ke sini untuk melihat petunjuk keselarasan tiap bidang.</div>
-		<?php } elseif(count($rr)){ ?>
-		<div class="alert" style="margin:10px 0;background:#f4f6ff;color:#2f3ca3;border:1px solid #d4d9f5">Kode RIASEC-mu: <b><?php echo h($rs['kode']) ?></b>. Petunjuk di bawah tiap bidang hanya sebagai bahan berpikir dan tidak memengaruhi perhitungan. <a href="riasec.php">Ulangi tes</a></div>
+		<?php if($rs && count($rr)){ ?>
+		<div class="alert" style="margin:10px 0;background:#f4f6ff;color:#2f3ca3;border:1px solid #d4d9f5">Kode RIASEC-mu: <b><?php echo h($rs['kode']) ?></b>. Petunjuk di bawah tiap bidang hanya bahan berpikir dan tidak memengaruhi perhitungan. <a href="riasec.php">Ulangi tes</a></div>
 		<?php } ?>
 		<?php foreach($rumpun as $r){ ?>
 		<div class="minat" data-lv="<?php echo isset($rr[$r['id']]) ? $rr[$r['id']]['level'] : -1 ?>">
@@ -115,12 +97,31 @@ include 'partials/header.php';
 				<?php } ?>
 			</div>
 			<div class="pills">
-				<?php for($s = 1; $s <= 5; $s++){ ?>
-				<label class="pill" title="<?php echo $label[$s] ?>"><input type="radio" name="minat[<?php echo $r['id'] ?>]" value="<?php echo $s ?>" <?php echo (isset($minat[$r['id']]) && $minat[$r['id']] == $s) ? 'checked' : '' ?> required><span><?php echo $s ?></span></label>
+				<?php for($sk = 1; $sk <= 5; $sk++){ ?>
+				<label class="pill" title="<?php echo $label[$sk] ?>"><input type="radio" name="minat[<?php echo $r['id'] ?>]" value="<?php echo $sk ?>" <?php echo (isset($minat[$r['id']]) && $minat[$r['id']] == $sk) ? 'checked' : '' ?> required><span><?php echo $sk ?></span></label>
 				<?php } ?>
 			</div>
 		</div>
 		<?php } ?>
+	</div>
+	<div class="card">
+		<h2>3. Preferensi kampus</h2>
+		<p class="muted" style="margin-bottom:14px">Wilayah pilihan hanya menambah skor Lokasi: kampus di wilayah itu mendapat nilai lebih tinggi.</p>
+		<div class="fld" style="max-width:360px"><label class="l" for="pp">Wilayah kuliah</label><select id="pp" name="pref_provinsi">
+			<option value="">Tidak ada preferensi</option>
+			<?php foreach($wilayah as $w){ ?><option value="<?php echo h($w) ?>" <?php echo $pref === $w ? 'selected' : '' ?>><?php echo h($w) ?></option><?php } ?>
+		</select></div>
+		<div class="fld" style="max-width:360px;margin-top:14px"><label class="l" for="pk">Kota/kabupaten pilihan (opsional)</label>
+			<select id="pk" name="pref_kota">
+				<option value="">Tidak ada preferensi</option>
+				<?php foreach($kotaOpsi as $pv => $ks){ ?><optgroup label="<?php echo h($pv) ?>"><?php foreach($ks as $k){ ?><option value="<?php echo h($k) ?>" <?php echo $prefKota === $k ? 'selected' : '' ?>><?php echo h($k) ?></option><?php } ?></optgroup><?php } ?>
+			</select>
+			<small>Kampus di kota/kabupaten ini mendapat nilai Lokasi tertinggi; kampus lain di provinsi yang sama berada di bawahnya.</small></div>
+		<details class="dt" style="margin-top:18px"<?php echo (!empty($flt['jenis']) || !empty($flt['prov'])) ? ' open' : '' ?>>
+			<summary>Saring kampus (opsional)</summary>
+			<p class="muted" style="margin:10px 0 14px">Batasi daftar rekomendasi. Prodi di luar filter tidak ikut dihitung.</p>
+			<?php include 'partials/filter_kampus.php'; ?>
+		</details>
 		<div class="fa"><button type="submit" class="btn btn-p btn-lg">Simpan &amp; Lanjut<?php echo ico('next') ?></button></div>
 	</div>
 </form>

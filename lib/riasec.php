@@ -182,16 +182,14 @@ function alur_status($db, $uid){
 	$q = $db->prepare("select count(*) from analisis where id_user=?"); $q->execute(array($uid));
 	$sudahHitung = ((int)$q->fetchColumn() > 0);
 	$siap = ($st['profil'] && $st['ahp']);
+	// Tiga langkah. Tes minat (RIASEC) opsional dan diakses dari halaman Profil.
 	$l = array(
-		array('key' => 'riasec', 'nama' => 'Tes Minat', 'sub' => '3 menit, disarankan', 'href' => 'riasec.php',
-			'done' => (riasec_ambil($db, $uid) !== null), 'kunci' => false,
-			'info' => 'Kenali tipe minatmu dulu supaya petunjuk dan kartu realita lebih bermakna.'),
-		array('key' => 'profil', 'nama' => 'Data Diri', 'sub' => 'Nilai, minat, wilayah', 'href' => 'profil.php',
+		array('key' => 'profil', 'nama' => 'Profil', 'sub' => 'Nilai, minat, kampus', 'href' => 'profil.php',
 			'done' => $st['profil'], 'kunci' => false,
-			'info' => 'Isi nilai rapor, minat bidang studi, dan wilayah kuliah pilihanmu.'),
-		array('key' => 'ahp', 'nama' => 'Prioritas', 'sub' => 'Bandingkan kriteria', 'href' => 'ahp.php',
+			'info' => 'Isi nilai rapor, minat bidang studi, dan preferensi kampus. Tes minat RIASEC bersifat opsional.'),
+		array('key' => 'ahp', 'nama' => 'Prioritas', 'sub' => 'Pilih yang terpenting', 'href' => 'ahp.php',
 			'done' => $st['ahp'], 'kunci' => false,
-			'info' => 'Bandingkan seberapa penting tiap kriteria bagimu (biaya, prospek, lokasi, dan lainnya).'),
+			'info' => 'Pilih gaya cepat atau geser slider untuk menentukan seberapa penting biaya, prospek, lokasi, dan kriteria lain bagimu.'),
 		array('key' => 'hasil', 'nama' => 'Hasil', 'sub' => 'Rekomendasi & realita', 'href' => 'hasil.php',
 			'done' => $sudahHitung, 'kunci' => (!$siap && !$sudahHitung),
 			'info' => 'Semua data sudah lengkap. Saatnya melihat rekomendasi dan realita kuliahnya.'),

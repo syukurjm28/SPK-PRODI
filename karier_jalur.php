@@ -37,15 +37,22 @@ karier_css();
 		<div class="fld full"><label class="l" for="pilih">Program studi</label>
 			<select id="pilih" name="nama" onchange="this.form.submit()">
 				<option value="">-- pilih program --</option>
-				<?php foreach($programs as $p){ ?>
-				<option value="<?php echo h($p['nama']) ?>" <?php echo $p['nama'] === $namaDipilih ? 'selected' : '' ?>><?php echo h($p['nama']) ?> (<?php echo h($p['rumpun']) ?>)</option>
-				<?php } ?>
+				<?php $grup = null; foreach($programs as $p){
+					if($p['rumpun'] !== $grup){ if($grup !== null){ echo '</optgroup>'; } echo '<optgroup label="' . h($p['rumpun']) . '">'; $grup = $p['rumpun']; } ?>
+				<option value="<?php echo h($p['nama']) ?>" <?php echo $p['nama'] === $namaDipilih ? 'selected' : '' ?>><?php echo h($p['nama']) ?></option>
+				<?php } if($grup !== null){ echo '</optgroup>'; } ?>
 			</select></div>
+		<noscript><button class="btn btn-p" type="submit" style="margin-top:12px">Tampilkan</button></noscript>
 	</form>
 </div>
 
 <?php if($namaDipilih === ''){ ?>
-	<div class="card empty">Pilih salah satu program di atas untuk melihat simulasinya.</div>
+	<div class="grid g3">
+		<div class="card st"><h3>Kerja langsung</h3><p class="muted">Peran awal setelah lulus dan bagaimana kariernya berkembang tiap tahap.</p></div>
+		<div class="card st"><h3>Lanjut studi</h3><p class="muted">Jalur magister, profesi, atau spesialisasi, beserta perkiraan perannya.</p></div>
+		<div class="card st"><h3>Wirausaha</h3><p class="muted">Peluang membangun usaha sendiri dari bidang yang dipelajari.</p></div>
+	</div>
+	<p class="muted" style="margin-top:12px">Pilih salah satu program di atas untuk melihat peta jalurnya.</p>
 <?php } else if(count($jalur)){ ?>
 	<?php karier_peta($namaDipilih, $jalur); ?>
 	<p class="muted" style="margin-top:4px">Perkiraan peran dan penghasilan bersifat ilustrasi dari admin, bukan data resmi. Bandingkan dengan sumber lain seperti alumni, LinkedIn, atau survei gaji sebelum dijadikan dasar keputusan.</p>

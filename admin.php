@@ -21,7 +21,7 @@ $judul = 'Dasbor Admin'; $nav = 'admin';
 include 'partials/header.php';
 ?>
 <div class="ph"><div><h1>Dasbor Admin</h1><p>Ringkasan penggunaan sistem pemilihan prodi.</p></div>
-	<div class="act"><a class="btn" href="kriteria.php">Atur Kriteria</a><a class="btn btn-p" href="prodi.php?aksi=form"><?php echo ico('plus') ?>Tambah Prodi</a></div></div>
+	<div class="act"><a class="btn" href="kriteria.php">Atur Kriteria</a><a class="btn" href="impor.php">Impor CSV</a><a class="btn btn-p" href="prodi.php?aksi=form"><?php echo ico('plus') ?>Tambah Prodi</a></div></div>
 
 <div class="stats">
 	<div><b><?php echo $jSiswa ?></b><span>Siswa terdaftar</span></div>
@@ -30,13 +30,17 @@ include 'partials/header.php';
 	<div><b><?php echo $jAnalisis ? round($jKonsisten / $jAnalisis * 100) : 0 ?>%</b><span>Analisis konsisten (dari <?php echo $jAnalisis ?>)</span></div>
 </div>
 
-<?php if($belumCek > 0){ ?>
-<div class="alert al-y"><b><?php echo $belumCek ?> dari <?php echo $jProdi ?> prodi</b> belum dicocokkan dengan PDDikti.
-	<a href="verifikasi.php">Buka antrean verifikasi</a></div>
-<?php } ?>
-<?php if($belumKarier > 0){ ?>
-<div class="alert al-y"><b><?php echo $belumKarier ?> dari <?php echo $jProgram ?> program</b> belum punya peta jalur karier.
-	<a href="karier.php">Buka menu Karier</a></div>
+<?php
+$tugas = array();
+if($belumCek > 0){ $tugas[] = array($belumCek . ' dari ' . $jProdi . ' prodi belum dicocokkan dengan PDDikti', 'verifikasi.php', 'Buka antrean'); }
+if($belumKarier > 0){ $tugas[] = array($belumKarier . ' dari ' . $jProgram . ' program belum punya peta jalur karier', 'karier.php', 'Buka Karier'); }
+if(count($tugas)){ ?>
+<div class="card" style="margin-bottom:20px">
+	<h2>Perlu tindakan</h2>
+	<?php foreach($tugas as $t){ ?>
+	<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)"><span><?php echo h($t[0]) ?></span><a class="btn btn-s" href="<?php echo h($t[1]) ?>"><?php echo h($t[2]) ?></a></div>
+	<?php } ?>
+</div>
 <?php } ?>
 <div class="grid g2">
 	<div class="card">
