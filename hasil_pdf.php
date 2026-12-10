@@ -79,7 +79,7 @@ $y += $bh + 22;
 // ---- cek risiko salah jurusan (tiga teratas) ----
 require_once __DIR__ . '/lib/risiko.php';
 $rkLab = array('aman' => 'Risiko rendah', 'pertimbangkan' => 'Perlu dipertimbangkan', 'berisiko' => 'Berisiko');
-$rkAll = risiko_hitung($db, (int)$row['id_user'], array_slice($data, 0, 25));
+$rkAll = (isset($det['risiko']) && is_array($det['risiko']) && count($det['risiko'])) ? $det['risiko'] : risiko_hitung($db, (int)$row['id_user'], array_slice($data, 0, 25));
 if(count($rkAll)){
 	if($y + 90 > $BOT){ $newPage(); }
 	$judulBagian('Cek risiko salah jurusan (tiga teratas)');

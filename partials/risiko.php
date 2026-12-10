@@ -2,7 +2,8 @@
 // Bagian "Cek risiko salah jurusan" pada halaman Hasil. Memakai $db, $data (peringkat), $row (analisis).
 require_once 'lib/risiko.php';
 $rk_n = array_slice($data, 0, 25);
-$rk = risiko_hitung($db, (int)$row['id_user'], $rk_n);
+// snapshot saat analisis dibuat; analisis lama (tanpa snapshot) dihitung dari profil saat ini
+$rk = (isset($det['risiko']) && is_array($det['risiko']) && count($det['risiko'])) ? $det['risiko'] : risiko_hitung($db, (int)$row['id_user'], $rk_n);
 if(count($rk)){
 	$rk_s = risiko_strategi($rk_n, $rk);
 	$rk_lb = array('aman' => array('Risiko rendah', 'b-top'), 'pertimbangkan' => array('Perlu dipertimbangkan', 'b-mid'), 'berisiko' => array('Berisiko', 'b-low'));

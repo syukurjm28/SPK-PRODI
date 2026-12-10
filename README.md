@@ -115,5 +115,11 @@ spk-prodi/
 - Komputasi memakai fakta bahwa matriks ternormalisasi dan solusi ideal pada ruang R tidak bergantung pada bobot positif, sehingga 200 simulasi untuk ~1000 prodi tetap ringan.
 - Pembanding independen: `python verifikasi/ref_kepekaan.py` (pembangkit acak numpy MT19937 setara `mt_srand`/`mt_rand` PHP).
 - Analisis lama yang tersimpan tidak punya kolom ini; hitung ulang agar muncul.
-#   S P K - P R O D I  
- 
+
+## Konfigurasi lokal dan keamanan
+
+- Salin `config.local.php.contoh` menjadi `config.local.php` untuk menyimpan kata sandi database dan kunci AI. Berkas itu diabaikan Git, jadi rahasia tidak ikut ter-push. Jangan menaruh kunci di `config.php`.
+- `.htaccess` memblokir akses langsung ke folder `lib/`, `partials/`, `database/`, `verifikasi/` dan berkas `.sql`, `.py`, `.md`. Pastikan `AllowOverride All` aktif (bawaan XAMPP). Di Nginx, tambahkan aturan setara.
+- Pembatasan percobaan masuk dan daftar memakai tabel `percobaan` (dibuat otomatis; lihat `database/migrasi-keamanan.sql`).
+- Di server publik, pesan galat rinci disembunyikan. Di localhost otomatis tampil; paksa lewat `define('APP_DEBUG', true/false)` di `config.local.php`.
+- Pakai HTTPS di server publik agar cookie sesi bertanda `secure`.

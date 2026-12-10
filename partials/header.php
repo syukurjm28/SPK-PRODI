@@ -25,7 +25,7 @@ if($u && $u['role'] === 'admin'){
 	<link href="assets/css/tema.css" rel="stylesheet">
 	<link href="assets/css/baru.css" rel="stylesheet">
 </head>
-<body>
+<body<?php echo is_admin() ? ' class="admin-page"' : '' ?>>
 <header class="top">
 	<div class="bar">
 		<a class="brand" href="<?php echo $u ? home_url() : 'index.php' ?>">

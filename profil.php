@@ -125,11 +125,6 @@ include 'partials/header.php';
 		<div class="fa"><button type="submit" class="btn btn-p btn-lg">Simpan &amp; Lanjut<?php echo ico('next') ?></button></div>
 	</div>
 </form>
-<style>
-.rs-hint{display:block;margin-top:4px}
-.rs-warn{display:block;margin-top:4px;font-size:13px;color:#8a5a00;background:#fff6e0;border:1px solid #f0dca8;border-radius:8px;padding:6px 10px}
-.rs-warn[hidden]{display:none}
-</style>
 <script>
 (function(){
 	var rows = document.querySelectorAll('.minat[data-lv]');

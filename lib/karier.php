@@ -82,27 +82,7 @@ function karier_validasi($j, $tahapList){
 
 // Gaya tampilan peta karier. Dipanggil sekali per halaman (karier_jalur.php, partials/karier.php).
 function karier_css(){
-?>
-<style>
-.kj-peta{background:#fff;border:1px solid #e3e6ef;border-radius:14px;padding:20px;margin-bottom:16px}
-.kj-root{display:inline-flex;align-items:center;gap:8px;background:#f4f6ff;color:#2f3ca3;border:1px solid #d4d9f5;border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px;margin-bottom:18px}
-.kj-branches{display:flex;flex-wrap:wrap;gap:16px;position:relative;padding-top:18px}
-.kj-branches::before{content:'';position:absolute;top:0;left:6%;right:6%;height:2px;background:#e2e5f0}
-.kj-branch{flex:1 1 230px;min-width:230px;position:relative;border:1px solid #e3e6ef;border-radius:12px;padding:14px;background:#fbfbfe}
-.kj-branch::before{content:'';position:absolute;top:-18px;left:50%;width:2px;height:18px;background:#e2e5f0}
-.kj-bh h4{margin:6px 0 2px;font-size:15px}
-.kj-tl{list-style:none;margin:12px 0 0;padding:0;border-left:2px solid #e2e5f0}
-.kj-tl li{position:relative;padding:0 0 14px 16px;margin-left:2px}
-.kj-tl li::before{content:'';position:absolute;left:-5px;top:3px;width:8px;height:8px;border-radius:50%;background:#3d4cc4}
-.kj-tl li:last-child{padding-bottom:0}
-.kj-lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#68708f}
-.kj-gaji{font-size:13px;color:#0b6b54;font-weight:700;margin-top:2px}
-.kj-tl p{margin:4px 0 0;font-size:13.5px;line-height:1.5}
-.kj-skill{margin-top:4px;font-size:12px;color:#68708f}
-.kj-cocok{margin-top:12px;padding-top:12px;border-top:1px dashed #e2e5f0;font-size:13.5px}
-@media(max-width:820px){.kj-branches::before,.kj-branch::before{display:none}}
-</style>
-<?php
+	// gaya peta karier kini ada di assets/css/app.css (dipertahankan agar pemanggil lama tetap jalan)
 }
 
 // Kartu satu jalur (cabang) karier beserta garis waktu tahapannya.

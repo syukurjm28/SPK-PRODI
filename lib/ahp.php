@@ -96,10 +96,10 @@ function ahp_skala_dari_bobot($wi, $wj){
 // Angka-angkanya pilihan perancang (bukan standar baku); ubah di sini bila perlu.
 function ahp_preset_daftar(){
 	return array(
-		'seimbang'  => array('nama' => 'Seimbang', 'w' => array()),
-		'karier'    => array('nama' => 'Karier & gaji', 'w' => array('prospek' => 9, 'gaji' => 9, 'minat' => 6, 'akademik' => 4, 'akreditasi' => 5, 'biaya' => 3, 'persaingan' => 3, 'lokasi' => 2)),
-		'hemat'     => array('nama' => 'Hemat biaya', 'w' => array('biaya' => 9, 'lokasi' => 6, 'persaingan' => 5, 'akreditasi' => 5, 'minat' => 5, 'akademik' => 4, 'prospek' => 4, 'gaji' => 3)),
-		'dekat'     => array('nama' => 'Dekat rumah', 'w' => array('lokasi' => 9, 'biaya' => 6, 'minat' => 5, 'akademik' => 5, 'akreditasi' => 4, 'persaingan' => 4, 'prospek' => 4, 'gaji' => 3)),
-		'akademik'  => array('nama' => 'Nilai akademik', 'w' => array('akademik' => 9, 'minat' => 7, 'akreditasi' => 6, 'persaingan' => 5, 'prospek' => 4, 'gaji' => 3, 'biaya' => 3, 'lokasi' => 3)),
+		'seimbang'  => array('nama' => 'Seimbang', 'ket' => 'Semua kriteria dianggap sama penting.', 'w' => array()),
+		'karier'    => array('nama' => 'Karier & gaji', 'ket' => 'Mengutamakan prospek kerja dan potensi penghasilan.', 'w' => array('prospek' => 9, 'gaji' => 9, 'minat' => 6, 'akademik' => 4, 'akreditasi' => 5, 'biaya' => 3, 'persaingan' => 3, 'lokasi' => 2)),
+		'hemat'     => array('nama' => 'Hemat biaya', 'ket' => 'Mengutamakan biaya kuliah yang rendah, lalu lokasi.', 'w' => array('biaya' => 9, 'lokasi' => 6, 'persaingan' => 5, 'akreditasi' => 5, 'minat' => 5, 'akademik' => 4, 'prospek' => 4, 'gaji' => 3)),
+		'dekat'     => array('nama' => 'Dekat rumah', 'ket' => 'Mengutamakan lokasi dekat wilayah pilihanmu, lalu biaya.', 'w' => array('lokasi' => 9, 'biaya' => 6, 'minat' => 5, 'akademik' => 5, 'akreditasi' => 4, 'persaingan' => 4, 'prospek' => 4, 'gaji' => 3)),
+		'akademik'  => array('nama' => 'Nilai akademik', 'ket' => 'Mengutamakan kecocokan nilai rapor dan minat, lalu akreditasi.', 'w' => array('akademik' => 9, 'minat' => 7, 'akreditasi' => 6, 'persaingan' => 5, 'prospek' => 4, 'gaji' => 3, 'biaya' => 3, 'lokasi' => 3)),
 	);
 }

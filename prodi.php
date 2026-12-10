@@ -119,9 +119,9 @@ include 'partials/header.php';
 ?>
 <div class="ph"><div><h1>Prodi per Kampus</h1><p><?php echo $total ?> penawaran prodi, <?php echo $jResmi ?> di antaranya memiliki data peminat dan daya tampung resmi.</p></div>
 	<div class="act"><a class="btn" href="verifikasi.php">Verifikasi PDDikti</a><a class="btn" href="impor.php">Impor CSV</a><a class="btn btn-p" href="prodi.php?aksi=form<?php echo $fpt ? '&pt=' . $fpt : '' ?>"><?php echo ico('plus') ?>Tambah Prodi</a></div></div>
-<form method="get" class="tbar" style="background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:16px;gap:10px">
-	<div class="fld" style="min-width:220px"><select name="pt" onchange="this.form.submit()"><option value="0">Semua kampus</option><?php foreach($pts as $t){ ?><option value="<?php echo (int)$t['id'] ?>" <?php echo $fpt == $t['id'] ? 'selected' : '' ?>><?php echo h($t['singkatan']) ?></option><?php } ?></select></div>
-	<div class="fld" style="flex:1;min-width:200px"><input type="text" name="q" placeholder="Cari program..." value="<?php echo h($fq) ?>"></div>
+<form method="get" class="tbar">
+	<div class="fld"><select name="pt" onchange="this.form.submit()"><option value="0">Semua kampus</option><?php foreach($pts as $t){ ?><option value="<?php echo (int)$t['id'] ?>" <?php echo $fpt == $t['id'] ? 'selected' : '' ?>><?php echo h($t['singkatan']) ?></option><?php } ?></select></div>
+	<div class="fld grow"><input type="text" name="q" placeholder="Cari program..." value="<?php echo h($fq) ?>"></div>
 	<button class="btn">Cari</button>
 </form>
 <div class="tcard"><div class="tw"><table class="t">

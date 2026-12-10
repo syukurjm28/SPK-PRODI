@@ -31,16 +31,6 @@ try{
 $judul = 'Cocok Bakat'; $nav = 'bakat';
 include 'partials/header.php';
 ?>
-<style>
-.bk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:14px}
-.bk-item{display:block;background:#fff;border:1px solid #e4e7f2;border-radius:14px;padding:14px 16px;color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s}
-.bk-item:hover{transform:translateY(-2px);box-shadow:0 14px 26px -18px rgba(17,22,51,.35)}
-.bk-item.on{border-color:#3d4cc4;box-shadow:0 0 0 3px rgba(61,76,196,.12)}
-.bk-kode{display:inline-block;font-weight:800;letter-spacing:.12em;background:#edf0fd;color:#323fa8;border-radius:8px;padding:2px 8px;font-size:12.5px}
-.bk-skor{font-weight:800;color:#0b6b54;font-size:20px}
-.bk-legenda{display:flex;gap:18px;justify-content:center;font-size:13px;color:#5a6080;margin-top:6px}
-.bk-legenda i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-</style>
 
 <div class="ph">
 	<div>

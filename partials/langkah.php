@@ -7,19 +7,6 @@ $al = alur_status($db, user()['id']);
 $langkah_aktif = isset($langkah_aktif) ? $langkah_aktif : '';
 $jumlahSelesai = 0; foreach($al['langkah'] as $x){ if($x['done']){ $jumlahSelesai++; } }
 ?>
-<style>
-.al-steps{list-style:none;margin:0 0 20px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.al-steps li{background:#fff;border:1px solid #e3e6ef;border-radius:12px}
-.al-steps .al-a{display:flex;gap:10px;align-items:center;padding:10px 12px;color:inherit;text-decoration:none}
-.al-steps .al-n{flex:none;width:28px;height:28px;border-radius:50%;background:#eceef5;color:#555c78;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
-.al-steps b{display:block;font-size:14px}.al-steps small{display:block;color:#7a809c;font-size:12px}
-.al-steps li.selesai .al-n{background:#dff5e6;color:#1b7a3a}
-.al-steps li.aktif{border-color:#2f3ca3;box-shadow:0 0 0 2px #d4d9f5}
-.al-steps li.aktif .al-n{background:#2f3ca3;color:#fff}
-.al-steps li.kunci{opacity:.55}
-.al-next{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px;padding:16px 18px;background:#f4f6ff;border:1px solid #d4d9f5;border-radius:12px;color:#2f3ca3}
-@media(max-width:700px){.al-steps{grid-template-columns:1fr}}
-</style>
 <ol class="al-steps" aria-label="Langkah pengisian">
 <?php foreach($al['langkah'] as $i => $l){
 	$cls = ($l['key'] === $langkah_aktif ? 'aktif ' : '') . ($l['done'] ? 'selesai ' : '') . ($l['kunci'] ? 'kunci' : '');

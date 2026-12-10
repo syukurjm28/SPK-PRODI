@@ -81,28 +81,30 @@ include 'partials/header.php';
 <?php echo csrf_field() ?>
 <input type="hidden" name="mode" value="cepat">
 <div class="ahp-layout">
-	<div class="card">
-		<h2>Apa yang paling penting buatmu?</h2>
-		<p class="muted" style="margin-bottom:14px">Skala 1 (kurang penting) sampai 9 (sangat penting).</p>
+	<div class="card pri-card">
+		<div class="pri-head"><h2>Apa yang paling penting buatmu?</h2>
+			<p class="muted">Mulai dari gaya cepat, lalu sesuaikan slider sesukamu. Skala 1 (kurang penting) sampai 9 (sangat penting).</p></div>
 		<div class="chips" role="group" aria-label="Gaya cepat">
-			<?php foreach(ahp_preset_daftar() as $key => $pr){ ?><button type="button" data-preset="<?php echo h($key) ?>"><?php echo h($pr['nama']) ?></button><?php } ?>
+			<?php foreach(ahp_preset_daftar() as $key => $pr){ ?><button type="button" data-preset="<?php echo h($key) ?>" data-ket="<?php echo h($pr['ket']) ?>"><?php echo h($pr['nama']) ?></button><?php } ?>
 		</div>
+		<p class="preset-ket" id="presetKet" aria-live="polite"></p>
+		<div class="slhead" aria-hidden="true"><span></span><span class="sl-ends"><span>Kurang penting</span><span>Sangat penting</span></span><span></span></div>
 		<?php foreach($kr as $i => $k){ ?>
 		<div class="slrow">
-			<label for="b<?php echo (int)$k['id'] ?>"><?php echo h($k['nama']) ?> <span class="chip"><?php echo $k['jenis'] === 'cost' ? 'cost' : 'benefit' ?></span></label>
+			<label for="b<?php echo (int)$k['id'] ?>"><span class="kn"><?php echo h($k['nama']) ?></span><span class="chip"><?php echo $k['jenis'] === 'cost' ? 'cost' : 'benefit' ?></span></label>
 			<input type="range" min="1" max="9" step="1" id="b<?php echo (int)$k['id'] ?>" name="b[<?php echo (int)$k['id'] ?>]" value="<?php echo (int)$awal[$k['id']] ?>">
 			<b class="sv"><?php echo (int)$awal[$k['id']] ?></b>
 		</div>
 		<?php } ?>
-		<div class="fa" style="border:0;padding-top:10px"><button type="submit" class="btn btn-p btn-lg">Simpan &amp; Lihat Rekomendasi<?php echo ico('next') ?></button></div>
+		<div class="pri-foot"><span class="muted">Rekomendasi dihitung setelah kamu menyimpan.</span><button type="submit" class="btn btn-p btn-lg">Simpan &amp; Lihat Rekomendasi<?php echo ico('next') ?></button></div>
 	</div>
 	<aside class="card live">
 		<h2>Bobot prioritasmu</h2>
-		<p class="muted" style="margin-bottom:16px">Diperbarui langsung saat kamu menggeser slider.</p>
+		<div class="topline" id="topLine" aria-live="polite"></div>
 		<?php foreach($kr as $i => $k){ ?>
 		<div class="wrow" id="w<?php echo $i ?>"><span class="t"><?php echo h($k['nama']) ?></span><span class="trk"><span class="bar" style="width:0"></span></span><b>0%</b></div>
 		<?php } ?>
-		<p class="muted" style="margin-top:12px">Angka di atas perkiraan. Bobot akhir dihitung ulang dengan AHP saat disimpan, dan rasio konsistensinya tampil di halaman Hasil.</p>
+		<p class="muted note">Angka di atas perkiraan. Bobot akhir dihitung ulang dengan AHP saat disimpan, dan rasio konsistensinya tampil di halaman Hasil.</p>
 	</aside>
 </div>
 </form>
@@ -112,24 +114,38 @@ include 'partials/header.php';
 	var form = document.getElementById('cepatForm');
 	var sl = Array.prototype.slice.call(form.querySelectorAll('input[type=range]'));
 	var chips = Array.prototype.slice.call(form.querySelectorAll('.chips button'));
+	var ket = document.getElementById('presetKet'), topLine = document.getElementById('topLine');
+	var nama = sl.map(function(e){ return e.closest('.slrow').querySelector('.kn').textContent; });
+	function idDari(e){ return e.name.match(/\[(\d+)\]/)[1]; }
+	function cocok(k){ return sl.every(function(e){ return +e.value === (P[k][idDari(e)] || 5); }); }
+	function tandai(){
+		var hit = null;
+		chips.forEach(function(c){ var on = cocok(c.getAttribute('data-preset')); c.classList.toggle('on', on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); if(on){ hit = c; } });
+		ket.textContent = hit ? hit.getAttribute('data-ket') : 'Pengaturan sendiri.';
+	}
 	function render(){
-		var t = 0;
-		sl.forEach(function(e){ t += +e.value; e.parentNode.querySelector('.sv').textContent = e.value; });
+		var t = 0, mx = 0;
+		sl.forEach(function(e){ t += +e.value; if(+e.value > mx){ mx = +e.value; } e.style.setProperty('--p', ((e.value - 1) / 8 * 100) + '%'); e.parentNode.querySelector('.sv').textContent = e.value; });
+		var urut = sl.map(function(e, i){ return {i: i, v: +e.value}; }).sort(function(a, b){ return b.v - a.v; });
+		var batas = urut[Math.min(2, urut.length - 1)].v;
 		sl.forEach(function(e, i){
 			var r = document.getElementById('w' + i), p = e.value / t * 100;
-			r.querySelector('.bar').style.width = p.toFixed(1) + '%';
+			r.querySelector('.bar').style.width = (e.value / mx * 100).toFixed(1) + '%';   // panjang bilah relatif terhadap kriteria terpenting
 			r.querySelector('b').textContent = p.toFixed(1) + '%';
+			r.classList.toggle('top3', +e.value >= batas && +e.value > 0 && mx !== Math.min.apply(null, sl.map(function(x){ return +x.value; })));
 		});
+		var semua = sl.every(function(e){ return e.value === sl[0].value; });
+		topLine.innerHTML = semua ? 'Semua kriteria sama penting.' : 'Paling penting bagimu: <b>' + urut.filter(function(x){ return x.v >= batas; }).slice(0, 3).map(function(x){ return nama[x.i]; }).join(', ') + '</b>';
 	}
-	sl.forEach(function(e){ e.addEventListener('input', function(){ chips.forEach(function(c){ c.classList.remove('on'); }); render(); }); });
+	sl.forEach(function(e){ e.addEventListener('input', function(){ render(); tandai(); }); });
 	chips.forEach(function(c){
 		c.addEventListener('click', function(){
 			var p = P[c.getAttribute('data-preset')];
-			sl.forEach(function(e){ var id = e.name.match(/\[(\d+)\]/)[1]; e.value = p[id] || 5; });
-			chips.forEach(function(x){ x.classList.remove('on'); }); c.classList.add('on'); render();
+			sl.forEach(function(e){ e.value = p[idDari(e)] || 5; });
+			render(); tandai();
 		});
 	});
-	render();
+	render(); tandai();
 })();
 </script>
 <?php } else { ?>

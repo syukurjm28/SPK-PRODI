@@ -91,17 +91,6 @@ $tipeKarier = karier_tipe();
 $judul = 'Bandingkan Prodi'; $nav = 'bandingkan';
 include 'partials/header.php';
 ?>
-<style>
-.bnd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin:14px 0}
-.bnd-opt{display:flex;gap:10px;align-items:flex-start;border:1px solid #e3e6ef;border-radius:10px;padding:10px 12px;background:#fff;cursor:pointer;margin:0}
-.bnd-opt input{margin-top:4px}
-.bnd-opt small{display:block;color:#68708f;font-size:12.5px}
-.bnd td.best{background:#e9f8f2;color:#0b6b54;font-weight:700}
-.bnd .est{color:#b7791f;font-weight:800;margin-left:3px;cursor:help}
-.bnd td.kr{min-width:200px}
-.bnd td.kr small{color:#68708f;font-size:12px}
-.bnd-ket{font-size:13px;color:#68708f;margin-top:10px}
-</style>
 
 <div class="ph">
 	<div>

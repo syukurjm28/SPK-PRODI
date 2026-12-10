@@ -24,6 +24,18 @@ function risiko_hitung($db, $uid, $alts){
 	$q->execute($ids);
 	$info = array();
 	foreach($q->fetchAll() as $r){ $info[(int)$r['id']] = $r; }
+	// median rasio peminat/daya tampung resmi per program, dipakai untuk prodi PTN sejenis yang datanya belum ada
+	// (aturan yang sama dengan lib/analisis.php, agar kartu risiko dan peringkat tidak saling bertentangan)
+	$medProg = array();
+	$progIds = array();
+	foreach($info as $r){ $progIds[(int)$r['id_program']] = true; }
+	if(count($progIds)){
+		$pq = $db->prepare("select id_program, peminat / daya_tampung as r from prodi where peminat > 0 and daya_tampung > 0 and id_program in (" . implode(',', array_fill(0, count($progIds), '?')) . ")");
+		$pq->execute(array_keys($progIds));
+		$vals = array();
+		foreach($pq->fetchAll() as $r){ $vals[(int)$r['id_program']][] = (float)$r['r']; }
+		foreach($vals as $pg => $v){ sort($v); $n = count($v); $medProg[$pg] = ($n % 2) ? $v[(int)($n / 2)] : ($v[$n / 2 - 1] + $v[$n / 2]) / 2; }
+	}
 
 	$nilai = array(); $namaMapel = array(); $minat = array(); $pm = array(); $kodeProg = array();
 	$q = $db->prepare("select n.id_mapel, n.nilai, m.nama from siswa_nilai n join mapel m on m.id=n.id_mapel where n.id_user=?");
@@ -75,7 +87,7 @@ function risiko_hitung($db, $uid, $alts){
 		$resmi = ((int)$p['peminat'] > 0 && (int)$p['daya_tampung'] > 0);
 		$rasio = null; $est = false;
 		if($resmi){ $rasio = $p['peminat'] / $p['daya_tampung']; }
-		else if($p['jenis'] === 'PTN'){ $rasio = (float)$p['persaingan']; $est = true; }
+		else if($p['jenis'] === 'PTN'){ $rasio = isset($medProg[$idProg]) ? $medProg[$idProg] : (float)$p['persaingan']; $est = true; }
 		if($p['jenis'] === 'PTS' && !$resmi){ $ketat = 'pts'; }
 		else if($rasio >= RISIKO_RASIO_SANGAT){ $ketat = 'sangat'; }
 		else if($rasio >= RISIKO_RASIO_KETAT){ $ketat = 'ketat'; }
@@ -117,7 +129,9 @@ function risiko_strategi($alts, $rk){
 	$realistis = $cari(function($r){ return $r['level'] === 'aman' && in_array($r['ketat'], array('sedang', 'ketat')); });
 	$cadangan = $cari(function($r){ return $r['level'] !== 'berisiko' && in_array($r['ketat'], array('pts', 'longgar')); });
 	if($cadangan === null){ $cadangan = $cari(function($r){ return $r['level'] !== 'berisiko' && $r['ketat'] === 'sedang'; }); }
-	foreach(array('impian', 'realistis', 'cadangan') as $k){
+	// impian dan realistis boleh jatuh ke pilihan lain yang tidak berisiko; cadangan TIDAK, supaya prodi yang sangat
+	// ketat tidak pernah disebut "cadangan" (lebih baik kosong daripada menyesatkan).
+	foreach(array('impian', 'realistis') as $k){
 		if($$k === null){ $$k = $cari(function($r){ return $r['level'] !== 'berisiko'; }); }
 	}
 	return array('impian' => $impian, 'realistis' => $realistis, 'cadangan' => $cadangan);

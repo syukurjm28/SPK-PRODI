@@ -1,4 +1,6 @@
 <?php
+// Alat uji untuk baris perintah saja. Lewat browser dimatikan agar tidak ada yang bisa menghabiskan kuota API.
+if(PHP_SAPI !== 'cli'){ http_response_code(404); exit; }
 // Tes koneksi ke penyedia AI yang diatur di config.php (AI_PROVIDER, AI_API_KEY, AI_MODEL).
 // Jalankan dari folder project:  php tes_ai.php
 // Tidak menyimpan apa pun ke database dan tidak menampilkan kunci.

@@ -106,7 +106,7 @@ function kekuatan($d, $kr, $mm, $bobot){
 <?php
 $fi = isset($det['filter']) ? $det['filter'] : null;
 if($fi){ ?>
-<div class="alert" style="background:#eef0fb;color:#2f3ca3;border:1px solid #d4d9f5">
+<div class="alert al-i">
 	Filter kampus: <b><?php echo $fi['jenis'] !== '' ? h($fi['jenis']) : 'Semua jenis PT' ?></b> &middot;
 	<b><?php echo count($fi['prov']) ? h(implode(', ', $fi['prov'])) : 'Semua wilayah' ?></b>
 	&mdash; <?php echo (int)$fi['sesudah'] ?> dari <?php echo (int)$fi['total'] ?> prodi dihitung.
@@ -116,11 +116,11 @@ if(!is_admin() && (int)$row['id_user'] === (int)$u['id']){
 	$opsi = filter_opsi($db); $flt = filter_siswa($db, $u['id']); ?>
 <details class="dt">
 	<summary>Saring kampus (jenis PT dan wilayah)</summary>
-	<form method="post" style="padding:20px">
+	<form method="post" class="pad">
 		<?php echo csrf_field() ?>
 		<input type="hidden" name="f_submit" value="1">
 		<?php include 'partials/filter_kampus.php'; ?>
-		<div class="fa" style="margin-top:18px"><button class="btn btn-p" name="hitung" value="1"><?php echo ico('play') ?>Terapkan &amp; hitung ulang</button></div>
+		<div class="fa"><button class="btn btn-p" name="hitung" value="1"><?php echo ico('play') ?>Terapkan &amp; hitung ulang</button></div>
 	</form>
 </details>
 <?php } ?>
@@ -153,7 +153,7 @@ if($kembar){ ?>
 <div class="pod">
 	<?php foreach(array_slice($data, 0, 3) as $d){ ?>
 	<div class="pc p<?php echo $d['rank'] ?>">
-		<small>PERINGKAT <?php echo $d['rank'] ?></small>
+		<small>Peringkat <?php echo $d['rank'] ?></small>
 		<h3><?php echo h($d['nama']) ?></h3>
 		<div class="muted"><b><?php echo h($d['pt']) ?></b> &middot; <?php echo h($d['kota']) ?> &middot; <?php echo h($d['rumpun']) ?></div>
 		<div class="pv"><?php echo number_format($d['v'], 4) ?></div>

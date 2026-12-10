@@ -61,10 +61,10 @@ include 'partials/header.php';
 <div class="ph"><div><h1>Verifikasi dengan PDDikti</h1><p>Cocokkan data prodi dengan PDDikti, perbarui akreditasi bila berbeda, lalu tandai sudah diverifikasi.</p></div>
 	<div class="act"><a class="btn" href="prodi.php"><?php echo ico('back') ?>Kembali</a><a class="btn btn-p" href="<?php echo h(PDDIKTI_URL_PRODI) ?>" target="_blank" rel="noopener">Buka PDDikti &#8599;</a></div></div>
 
-<form method="get" class="tbar" style="background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:16px;gap:10px">
-	<div class="fld" style="min-width:190px"><select name="s" onchange="this.form.submit()"><?php foreach($STATUS as $k => $v){ ?><option value="<?php echo $k ?>" <?php echo $fs === $k ? 'selected' : '' ?>><?php echo h($v) ?></option><?php } ?></select></div>
-	<div class="fld" style="min-width:160px"><select name="pt" onchange="this.form.submit()"><option value="0">Semua kampus</option><?php foreach($pts as $t){ ?><option value="<?php echo (int)$t['id'] ?>" <?php echo $fpt == $t['id'] ? 'selected' : '' ?>><?php echo h($t['singkatan']) ?></option><?php } ?></select></div>
-	<div class="fld" style="flex:1;min-width:180px"><input type="text" name="q" placeholder="Cari prodi atau kampus..." value="<?php echo h($fq) ?>"></div>
+<form method="get" class="tbar">
+	<div class="fld"><select name="s" onchange="this.form.submit()"><?php foreach($STATUS as $k => $v){ ?><option value="<?php echo $k ?>" <?php echo $fs === $k ? 'selected' : '' ?>><?php echo h($v) ?></option><?php } ?></select></div>
+	<div class="fld"><select name="pt" onchange="this.form.submit()"><option value="0">Semua kampus</option><?php foreach($pts as $t){ ?><option value="<?php echo (int)$t['id'] ?>" <?php echo $fpt == $t['id'] ? 'selected' : '' ?>><?php echo h($t['singkatan']) ?></option><?php } ?></select></div>
+	<div class="fld grow"><input type="text" name="q" placeholder="Cari prodi atau kampus..." value="<?php echo h($fq) ?>"></div>
 	<button class="btn">Cari</button>
 </form>
 

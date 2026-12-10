@@ -1,0 +1,13 @@
+# Perlindungan dasar untuk Apache (XAMPP). Butuh AllowOverride All (bawaan XAMPP).
+Options -Indexes
+
+# berkas yang tidak boleh diunduh lewat browser
+<FilesMatch "(^\.|\.(sql|py|pyc|md|txt|log|bak|contoh)$|^config\.local\.php$|^tes_ai\.php$)">
+	<IfModule mod_authz_core.c>
+		Require all denied
+	</IfModule>
+	<IfModule !mod_authz_core.c>
+		Order allow,deny
+		Deny from all
+	</IfModule>
+</FilesMatch>

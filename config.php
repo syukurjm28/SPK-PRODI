@@ -8,7 +8,17 @@ $DB_NAME = 'spk_prodi';
 $DB_USER = 'root';
 $DB_PASS = '';
 
+// Pengaturan lokal yang tidak ikut Git (kata sandi database, kunci AI): salin config.local.php.contoh menjadi config.local.php
+if(file_exists(__DIR__ . '/config.local.php')){ require __DIR__ . '/config.local.php'; }
+
 define('APP_NAME', 'Arah Kampus');
+
+// Pesan galat rinci hanya di komputer lokal (localhost) atau baris perintah; di server publik disembunyikan dan dicatat ke log.
+if(!defined('APP_DEBUG')){
+	define('APP_DEBUG', PHP_SAPI === 'cli' || (isset($_SERVER['REMOTE_ADDR']) && in_array($_SERVER['REMOTE_ADDR'], array('127.0.0.1', '::1'), true)));
+}
+ini_set('display_errors', APP_DEBUG ? '1' : '0');
+ini_set('log_errors', '1');
 
 date_default_timezone_set('Asia/Jakarta');
 
@@ -21,7 +31,18 @@ if(PHP_VERSION_ID >= 70300){
 } else {
 	ini_set('session.cookie_secure', $https ? '1' : '0');
 }
+// Header keamanan dasar
+if(PHP_SAPI !== 'cli' && !headers_sent()){
+	header('X-Content-Type-Options: nosniff');
+	header('X-Frame-Options: SAMEORIGIN');
+	header('Referrer-Policy: strict-origin-when-cross-origin');
+	header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+	header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'");
+	if($https){ header('Strict-Transport-Security: max-age=15552000'); }
+}
 session_start();
+// halaman setelah masuk tidak disimpan di cache peramban (mencegah tampil lagi lewat tombol Back setelah keluar)
+if(PHP_SAPI !== 'cli' && isset($_SESSION['user']) && !headers_sent()){ header('Cache-Control: private, no-store'); }
 
 try {
 	$db = new PDO("mysql:host=$DB_HOST;dbname=$DB_NAME;charset=utf8mb4", $DB_USER, $DB_PASS, array(
@@ -30,13 +51,14 @@ try {
 	));
 	$db->exec("SET time_zone = '+07:00'");   // selaras dengan zona waktu PHP (tanggal kedaluwarsa akreditasi, waktu analisis)
 } catch (PDOException $e) {
-	die('<h3>Koneksi database gagal</h3><p>Pastikan MySQL di XAMPP menyala dan file <code>database/spk_prodi.sql</code> sudah di-import. Detail: '
-		. htmlspecialchars($e->getMessage()) . '</p>');
+	die('<h3>Koneksi database gagal</h3><p>Pastikan MySQL di XAMPP menyala dan file <code>database/spk_prodi.sql</code> sudah di-import. '
+		. (APP_DEBUG ? ' Detail: ' . htmlspecialchars($e->getMessage()) : '') . '</p>');
 }
 
 require_once __DIR__ . '/lib/ahp.php';
 require_once __DIR__ . '/lib/topsis.php';
 require_once __DIR__ . '/lib/analisis.php';
+require_once __DIR__ . '/lib/keamanan.php';
 
 function h($s){ return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 function redirect($u){ header('Location: ' . $u); exit; }
@@ -91,5 +113,6 @@ function pddikti_link($prodi, $pt){ return str_replace('{q}', rawurlencode(pddik
 function pddikti_tag($prodi, $pt, $label = 'PDDikti'){
 	return '<a class="pddikti" href="' . h(pddikti_link($prodi, $pt)) . '" target="_blank" rel="noopener" title="Cek prodi ini di PDDikti: ' . h(pddikti_kunci($prodi, $pt)) . '">' . $label . ' &#8599;</a>';
 }
+
 
 

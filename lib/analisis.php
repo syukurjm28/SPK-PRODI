@@ -332,9 +332,13 @@ function jalankan_analisis($db, $uid){
 
 	$flt = filter_siswa($db, $uid);
 	$t['data'] = array_slice($t['data'], 0, MAKS_SIMPAN);   // simpan peringkat teratas saja agar ukuran data terkendali
-	$detail = array('kriteria' => $kr, 'bobot' => $bobot, 'ahp' => $ahp, 'topsis' => $t, 'minmax' => $minmax, 'estimasi' => $estimasi, 'kepekaan' => $kepekaan,
+	// risiko disimpan bersama hasil agar halaman Hasil dan PDF tetap sama walau profil siswa diubah sesudahnya
+	require_once __DIR__ . '/risiko.php';
+	$risiko = risiko_hitung($db, $uid, array_slice($t['data'], 0, 25));
+	$detail = array('kriteria' => $kr, 'bobot' => $bobot, 'ahp' => $ahp, 'topsis' => $t, 'minmax' => $minmax, 'estimasi' => $estimasi, 'kepekaan' => $kepekaan, 'risiko' => $risiko,
 		'filter' => array('jenis' => $flt['jenis'], 'prov' => $flt['prov'], 'total' => $total, 'sesudah' => count($alts)));
 	$json = json_encode($detail);
+	if($json === false && isset($detail['risiko'])){ unset($detail['risiko']); $json = json_encode($detail); }   // snapshot risiko opsional; hasil tetap tersimpan tanpa itu
 	if($json === false){ return 'Gagal menyimpan hasil (data tidak valid).'; }
 	$top = $t['data'][0]['nama'] . ' - ' . $t['data'][0]['pt'];
 	$ins = $db->prepare("insert into analisis (id_user, cr, konsisten, top_prodi, detail) values (?,?,?,?,?)");

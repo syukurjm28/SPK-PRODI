@@ -15,7 +15,10 @@ try{
 } catch(Exception $e){}
 
 if($rai_teks === null){
-	$ai = is_admin() ? null : rai_panggil_ai($det);
+	// bila panggilan AI gagal, jangan diulang di setiap muat ulang halaman: tunggu 10 menit (per sesi)
+	$rai_blok = isset($_SESSION['rai_jeda'][(int)$row['id']]) && $_SESSION['rai_jeda'][(int)$row['id']] > time();
+	$ai = (is_admin() || $rai_blok) ? null : rai_panggil_ai($det);
+	if($ai === null && !is_admin() && !$rai_blok){ $_SESSION['rai_jeda'][(int)$row['id']] = time() + 600; }
 	if($ai !== null){
 		$rai_teks = $ai; $rai_sumber = 'ai';
 		try{

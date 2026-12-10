@@ -80,3 +80,23 @@
 		Array.prototype.forEach.call(document.querySelectorAll('details.dd[open]'), function(d){ if(!d.contains(e.target)){ d.removeAttribute('open'); } });
 	});
 })();
+
+// tabel admin panjang: kolom cari otomatis (disaring di peramban; dilewati bila halaman sudah punya pencarian server)
+(function(){
+	if(!document.body.classList.contains('admin-page') || document.querySelector('form.tbar input[name=q]')){ return; }
+	Array.prototype.forEach.call(document.querySelectorAll('.tcard'), function(c){
+		var t = c.querySelector('table.t'); if(!t || !t.tBodies.length){ return; }
+		var rows = Array.prototype.filter.call(t.tBodies[0].rows, function(r){ return !r.querySelector('td.empty'); });
+		if(rows.length < 8){ return; }
+		var bar = document.createElement('div'); bar.className = 'tsearch';
+		bar.innerHTML = '<input type="search" placeholder="Cari di tabel ini..." aria-label="Cari di tabel"><span class="muted"></span>';
+		c.insertBefore(bar, c.firstChild);
+		var inp = bar.querySelector('input'), info = bar.querySelector('span');
+		function saring(){
+			var q = inp.value.trim().toLowerCase(), n = 0;
+			rows.forEach(function(r){ var ok = !q || r.textContent.toLowerCase().indexOf(q) > -1; r.style.display = ok ? '' : 'none'; if(ok){ n++; } });
+			info.textContent = n + ' dari ' + rows.length + ' baris';
+		}
+		inp.addEventListener('input', saring); saring();
+	});
+})();

@@ -14,6 +14,9 @@ if(isset($_GET['template'])){
 	exit;
 }
 
+// sel CSV yang diawali = + - @ dapat dijalankan sebagai rumus di Excel; beri awalan apostrof
+function csv_aman($v){ $v = (string)$v; return ($v !== '' && strpos("=+-@\t\r", $v[0]) !== false) ? "'" . $v : $v; }
+
 // unduh daftar prodi yang akreditasinya belum diketahui (kosong atau SK kedaluwarsa), siap diisi dari PDDikti lalu diimpor kembali
 if(isset($_GET['templat_kosong'])){
 	$q = $db->query("select t.singkatan, t.nama as nama_pt, g.nama as program, p.nama_resmi from prodi p
@@ -27,8 +30,8 @@ if(isset($_GET['templat_kosong'])){
 	fputcsv($o, array_merge($KOLOM, array('nama_pt', 'nama_prodi_saat_ini')));   // dua kolom terakhir hanya keterangan, diabaikan saat impor
 	foreach($q->fetchAll() as $r){
 		$baris = array();
-		foreach($KOLOM as $k){ $baris[] = ($k === 'pt') ? $r['singkatan'] : (($k === 'program') ? $r['program'] : ''); }
-		$baris[] = $r['nama_pt']; $baris[] = $r['nama_resmi'] ? $r['nama_resmi'] : $r['program'];
+		foreach($KOLOM as $k){ $baris[] = ($k === 'pt') ? csv_aman($r['singkatan']) : (($k === 'program') ? csv_aman($r['program']) : ''); }
+		$baris[] = csv_aman($r['nama_pt']); $baris[] = csv_aman($r['nama_resmi'] ? $r['nama_resmi'] : $r['program']);
 		fputcsv($o, $baris);
 	}
 	fclose($o);
