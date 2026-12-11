@@ -67,7 +67,7 @@ function user(){ return isset($_SESSION['user']) ? $_SESSION['user'] : null; }
 function is_admin(){ $u = user(); return $u && $u['role'] === 'admin'; }
 function home_url(){ return is_admin() ? 'admin.php' : 'dashboard.php'; }
 
-function require_login(){ if(!user()){ redirect('login.php'); } }
+function require_login(){ if(!user()){ redirect('login.php'); } sesi_segarkan(); }
 function require_role($role){
 	require_login();
 	if(user()['role'] !== $role){ redirect(home_url()); }
@@ -113,4 +113,6 @@ function pddikti_link($prodi, $pt){ return str_replace('{q}', rawurlencode(pddik
 function pddikti_tag($prodi, $pt, $label = 'PDDikti'){
 	return '<a class="pddikti" href="' . h(pddikti_link($prodi, $pt)) . '" target="_blank" rel="noopener" title="Cek prodi ini di PDDikti: ' . h(pddikti_kunci($prodi, $pt)) . '">' . $label . ' &#8599;</a>';
 }
+
+
 

@@ -27,3 +27,25 @@ function percobaan_hapus($db, $kunci){
 	if(!percobaan_siap($db)){ return; }
 	try{ $db->prepare("delete from percobaan where kunci=?")->execute(array($kunci)); } catch(Exception $e){}
 }
+
+// Segarkan peran dan status pengguna dari database di setiap permintaan halaman yang dilindungi:
+// bila admin mengubah peran atau menonaktifkan akun (Kelola Pengguna), berlaku langsung tanpa menunggu pengguna keluar.
+// Bila tabel/kolom tidak terbaca, sesi dibiarkan apa adanya (tidak memblokir pengguna).
+function sesi_segarkan(){
+	global $db;
+	static $sudah = false;
+	if($sudah || !isset($_SESSION['user'])){ return; }
+	$sudah = true;
+	try {
+		$q = $db->prepare("select nama, role, status from users where id=?");
+		$q->execute(array((int)$_SESSION['user']['id']));
+		$r = $q->fetch();
+	} catch(Exception $e){ return; }
+	if(!$r || $r['status'] === 'nonaktif'){
+		unset($_SESSION['user']);
+		flash($r ? 'Akunmu dinonaktifkan. Hubungi admin.' : 'Akun tidak ditemukan. Silakan masuk kembali.', 'err');
+		redirect('login.php');
+	}
+	$_SESSION['user']['role'] = $r['role'];
+	$_SESSION['user']['nama'] = $r['nama'];
+}

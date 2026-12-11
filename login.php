@@ -31,7 +31,9 @@ if(is_post()){
 		$st->execute(array($un));
 		$u = $st->fetch();
 		$cocok = password_verify($pw, $u ? $u['password'] : LOGIN_HASH_PALSU);
-		if($u && $cocok){
+		if($u && $cocok && isset($u['status']) && $u['status'] === 'nonaktif'){
+			$err = 'Akun ini dinonaktifkan. Hubungi admin.';
+		} else if($u && $cocok){
 			if(password_needs_rehash($u['password'], PASSWORD_DEFAULT)){
 				$db->prepare("update users set password=? where id=?")->execute(array(password_hash($pw, PASSWORD_DEFAULT), (int)$u['id']));
 			}
@@ -41,6 +43,7 @@ if(is_post()){
 			$_SESSION['user'] = array('id' => (int)$u['id'], 'nama' => $u['nama'], 'username' => $u['username'], 'role' => $u['role']);
 			redirect(home_url());
 		}
+		if($err === ''){
 		percobaan_catat($db, $kAkun); percobaan_catat($db, $kIp);
 		$_SESSION['login_gagal'] = (isset($_SESSION['login_gagal']) ? (int)$_SESSION['login_gagal'] : 0) + 1;
 		if($_SESSION['login_gagal'] >= LOGIN_MAKS_GAGAL){
@@ -49,6 +52,7 @@ if(is_post()){
 			$err = 'Terlalu banyak percobaan gagal. Coba lagi dalam ' . (int)(LOGIN_JEDA / 60) . ' menit.';
 		} else {
 			$err = 'Username atau password salah.';
+		}
 		}
 	}
 }

@@ -123,3 +123,4 @@ spk-prodi/
 - Pembatasan percobaan masuk dan daftar memakai tabel `percobaan` (dibuat otomatis; lihat `database/migrasi-keamanan.sql`).
 - Di server publik, pesan galat rinci disembunyikan. Di localhost otomatis tampil; paksa lewat `define('APP_DEBUG', true/false)` di `config.local.php`.
 - Pakai HTTPS di server publik agar cookie sesi bertanda `secure`.
+- **Kelola Pengguna** (menu admin): tambah, ubah, reset password acak, nonaktifkan, dan hapus akun admin/siswa. Selalu tersisa minimal satu admin aktif, dan akun sendiri tidak bisa dihapus atau dinonaktifkan. Perubahan peran dan status berlaku langsung (peran disegarkan dari database di tiap halaman).

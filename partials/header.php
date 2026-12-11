@@ -7,7 +7,7 @@ $menu = array();
 if($u && $u['role'] === 'admin'){
 	$menu = array('admin' => array('admin.php', 'Dasbor'),
 		'data' => array('label' => 'Data', 'anak' => array('pt' => array('pt.php', 'Kampus'), 'program' => array('program.php', 'Program'), 'prodi' => array('prodi.php', 'Prodi'), 'karier' => array('karier.php', 'Karier'), 'verifikasi' => array('verifikasi.php', 'Verifikasi PDDikti'), 'impor' => array('impor.php', 'Impor CSV'))),
-		'kriteria' => array('kriteria.php', 'Kriteria'), 'siswa' => array('siswa.php', 'Siswa'), 'metode' => array('metode.php', 'Metode'));
+		'kriteria' => array('kriteria.php', 'Kriteria'), 'siswa' => array('siswa.php', 'Siswa'), 'pengguna' => array('pengguna.php', 'Pengguna'), 'metode' => array('metode.php', 'Metode'));
 } else if($u){
 	$menu = array('profil' => array('profil.php', 'Profil'), 'ahp' => array('ahp.php', 'Prioritas'), 'hasil' => array('hasil.php', 'Hasil'), 'bandingkan' => array('bandingkan.php', 'Bandingkan'), 'karier' => array('karier_jalur.php', 'Karier'), 'bakat' => array('bakat.php', 'Cocok Bakat'), 'metode' => array('metode.php', 'Metode'));
 } else {

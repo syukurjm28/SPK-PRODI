@@ -17,7 +17,7 @@ $rows = $db->query("select u.id, u.nama, u.username, u.sekolah, u.dibuat,
 $judul = 'Siswa'; $nav = 'siswa';
 include 'partials/header.php';
 ?>
-<div class="ph"><div><h1>Data Siswa</h1><p>Siswa yang terdaftar beserta rekomendasi terakhirnya.</p></div></div>
+<div class="ph"><div><h1>Data Siswa</h1><p>Siswa yang terdaftar beserta rekomendasi terakhirnya.</p></div><div class="act"><a class="btn" href="pengguna.php?role=siswa"><?php echo ico('user') ?>Kelola Pengguna</a></div></div>
 <div class="tcard"><div class="tw"><table class="t">
 	<thead><tr><th>Siswa</th><th>Sekolah</th><th class="c">Analisis</th><th>Peringkat 1 terakhir</th><th class="r" width="170">Aksi</th></tr></thead>
 	<tbody>
