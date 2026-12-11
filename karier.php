@@ -146,6 +146,14 @@ include 'partials/header.php';
             Tampil ringkas pada halaman hasil siswa dan dapat dieksplorasi melalui tampilan visual interaktif.
         </p>
 
+    </div>
+
+    <div class="act">
+        <a class="btn btn-p" href="karier.php?aksi=form">
+            <?php echo ico('plus') ?>Tambah Jalur
+        </a>
+    </div>
+</div>
         <div class="info-explore">
             <div class="info-icon">🚀</div>
 
@@ -157,20 +165,12 @@ include 'partials/header.php';
                 </p>
             </div>
 
-            <a href="karier_jalur.php" target="_blank" rel="noopener noreferrer" class="btn btn-p">
-                Buka Simulasi ↗
+            <a href="karier_jalur.php" target="_blank" rel="noopener noreferrer" class="btn btn-p btn-ext">
+                Buka Simulasi
             </a>
         </div>
-    </div>
-
-    <div class="act">
-        <a class="btn btn-p" href="karier.php?aksi=form">
-            <?php echo ico('plus') ?>Tambah Jalur
-        </a>
-    </div>
-</div>
 <div class="tcard"><div class="tw"><table class="t">
-	<thead><tr><th>Program</th><th>Jalur</th><th>Tipe</th><th class="c">Tahap terisi</th><th class="r" width="150">Aksi</th></tr></thead>
+	<thead><tr><th>Program</th><th>Jalur</th><th>Tipe</th><th class="c">Tahap terisi</th><th class="r" width="210">Aksi</th></tr></thead>
 	<tbody>
 	<?php if(!count($rows)){ ?><tr><td colspan="5" class="empty">Belum ada jalur karier. Tambahkan dari tombol di atas.</td></tr><?php } ?>
 	<?php foreach($rows as $r){ ?>
@@ -180,7 +180,7 @@ include 'partials/header.php';
 		<td><span class="badge <?php echo $tipeOpsi[$r['tipe']][1] ?>"><?php echo h($tipeOpsi[$r['tipe']][0]) ?></span></td>
 		<td class="c"><?php echo (int)$r['jml_tahap'] ?></td>
 		<td class="r"><span class="acts">
-			<a class="btn btn-s" href="karier_jalur.php?nama=<?php echo urlencode($r['program']) ?>" target="_blank" rel="noopener" title="Pratinjau">Lihat &#8599;</a>
+			<a class="btn btn-s btn-v" href="karier_jalur.php?nama=<?php echo urlencode($r['program']) ?>" target="_blank" rel="noopener" title="Pratinjau jalur karier di tab baru">Lihat</a>
 			<a class="btn btn-s btn-w" href="karier.php?aksi=form&id=<?php echo (int)$r['id'] ?>" title="Edit"><?php echo ico('edit') ?></a>
 			<form method="post" style="display:inline"><?php echo csrf_field() ?><button class="btn btn-s btn-r" name="hapus" value="<?php echo (int)$r['id'] ?>" title="Hapus" data-confirm="Hapus jalur karier ini beserta seluruh tahapnya?"><?php echo ico('trash') ?></button></form>
 		</span></td>
