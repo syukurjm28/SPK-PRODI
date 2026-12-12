@@ -1,6 +1,10 @@
 <?php
 require 'config.php';
 $kr = kriteria_list($db);
+require_once __DIR__ . '/lib/skala.php';
+$ska = skala_ambil($db);
+$skaLab = array('prospek' => 'C3 Prospek Kerja', 'gaji' => 'C4 Potensi Penghasilan', 'biaya' => 'C5 Biaya Kuliah');
+foreach($kr as $k){ if(isset($skaLab[$k['sumber']])){ $skaLab[$k['sumber']] = $k['kode'] . ' ' . $k['nama']; } }
 $judul = 'Metode'; $nav = 'metode';
 include 'partials/header.php';
 ?>
@@ -109,7 +113,13 @@ include 'partials/header.php';
 	<details class="dt"><summary>Lokasi kampus</summary><div class="note-body muted"><b>Lokasi kampus</b> juga personal: kampus di kota/kabupaten pilihan siswa bernilai 5, di provinsi yang sama 3,5 (bila siswa memilih kota; 5 bila hanya memilih provinsi), lainnya 2. Tanpa preferensi, semua kampus bernilai sama.</div></details>
 	<details class="dt"><summary>Akreditasi</summary><div class="note-body muted"><b>Akreditasi</b> prodi PTS diambil dari Data Akreditasi Prodi LLDIKTI Wilayah VI: Unggul/A = 5, Baik Sekali/B = 4, Baik/C dan terakreditasi tanpa peringkat = 3, belum terakreditasi = 2. SK yang sudah kedaluwarsa dianggap belum diketahui, dan nilai yang belum diketahui diisi <b>median</b> prodi yang akreditasinya diketahui (skala ordinal, sehingga median, bukan rata-rata) dan ditandai estimasi. <b>PTN belum memiliki data akreditasi</b> pada sistem ini, sehingga nilainya estimasi; kolom <i>Rentang</i> pada hasil menunjukkan seberapa jauh peringkat berubah bila estimasi itu meleset (kuartil data terukur).</div></details>
 	<details class="dt"><summary>Persaingan masuk</summary><div class="note-body muted"><b>Persaingan masuk</b> = peminat per kursi SNBT. Untuk prodi yang datanya tersedia di SNPMB dipakai angka resmi (label <i>Resmi</i>). Prodi sejenis tanpa data resmi ditaksir dengan median rasio resmi program yang sama, lalu baseline program bila belum ada sama sekali (label <i>Estimasi</i>). SNBT hanya untuk PTN, jadi untuk prodi <b>PTS tanpa data</b> nilainya <b>netral</b> (median seluruh rasio resmi), tidak dianggap lebih ketat atau lebih longgar dari PTN; isi data peminat dan daya tampung kampus pada menu Prodi bila tersedia. Perilaku lama (taksiran program untuk PTS) dapat dipulihkan lewat konstanta <code>PERSAINGAN_PTS</code>.</div></details>
-	<details class="dt"><summary>Prospek, penghasilan, dan biaya</summary><div class="note-body muted"><b>Prospek kerja, potensi penghasilan, dan biaya</b> adalah skala relatif 1-5 yang bersifat penilaian kualitatif, bukan angka resmi.</div></details>
+	<details class="dt"><summary>Prospek, penghasilan, dan biaya</summary><div class="note-body muted"><b>Prospek kerja, potensi penghasilan, dan biaya</b> adalah skala relatif 1-5 yang bersifat penilaian kualitatif, bukan angka resmi. Patokan arti tiap skor:
+		<div class="skm">
+			<?php foreach(array('prospek', 'gaji', 'biaya') as $sm){ ?>
+			<div><h4><?php echo h($skaLab[$sm]) ?></h4><p><?php echo h($ska['teks'][$sm][0]) ?></p>
+				<ul><?php for($n = 5; $n >= 1; $n--){ ?><li><b><?php echo $n ?></b><span><?php echo h($ska['teks'][$sm][$n]) ?></span></li><?php } ?></ul></div>
+			<?php } ?>
+		</div></div></details>
 	<details class="dt"><summary>Filter kampus</summary><div class="note-body muted"><b>Filter kampus</b> (jenis PT dan wilayah) adalah batasan keras: prodi di luar filter tidak ikut dihitung. Berbeda dengan <i>wilayah pilihan</i> yang hanya menambah skor Lokasi.</div></details>
 	<details class="dt"><summary>Verifikasi ke PDDikti</summary><div class="note-body muted"><b>Verifikasi ke PDDikti</b>: PDDikti tidak menyediakan API publik resmi, jadi setiap prodi ditautkan ke halaman pencarian PDDikti dan admin mencatat tanggal pencocokan lewat halaman verifikasi PDDikti.</div></details>
 	<details class="dt"><summary>Kriteria kustom</summary><div class="note-body muted">Kriteria <b>kustom</b> buatan admin diisi manual per prodi. Nilai yang kosong diisi rata-rata seluruh prodi.</div></details>

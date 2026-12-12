@@ -1,6 +1,7 @@
 <?php
 require 'config.php';
 require_role('admin');
+require_once __DIR__ . '/lib/skala.php';
 $aksi = isset($_GET['aksi']) ? $_GET['aksi'] : '';
 $pts = $db->query("select id, singkatan, nama from perguruan_tinggi order by singkatan")->fetchAll();
 $progs = $db->query("select id, nama from program order by nama")->fetchAll();
@@ -82,7 +83,14 @@ if($aksi === 'form'){
 			<div class="fld"><label class="l" for="dt">Daya tampung (SNBT)</label><input type="number" id="dt" name="daya_tampung" min="0" value="<?php echo h($d['daya_tampung']) ?>"></div>
 			<div class="fld"><label class="l" for="pm">Jumlah peminat</label><input type="number" id="pm" name="peminat" min="0" value="<?php echo h($d['peminat']) ?>"><small>Jika daya tampung dan peminat terisi, C6 dihitung dari rasionya.</small></div>
 			<div class="fld"><label class="l" for="bi">Biaya (1-5), timpa baseline</label>
-				<select id="bi" name="biaya"><option value="">(pakai baseline program)</option><?php for($n = 1; $n <= 5; $n++){ ?><option value="<?php echo $n ?>" <?php echo (string)$d['biaya'] === (string)$n ? 'selected' : '' ?>><?php echo $n ?></option><?php } ?></select></div>
+				<select id="bi" name="biaya"><option value="">(pakai baseline program)</option><?php for($n = 1; $n <= 5; $n++){ ?><option value="<?php echo $n ?>" <?php echo (string)$d['biaya'] === (string)$n ? 'selected' : '' ?>><?php echo $n ?></option><?php } ?></select><small class="skala-live" id="sk_bi"></small>
+				<script>
+				(function(){
+					var T = <?php $ska = skala_ambil($db); echo json_encode($ska['teks']['biaya']) ?>, s = document.getElementById('bi'), o = document.getElementById('sk_bi');
+					function tampil(){ o.textContent = s.value === '' ? 'Memakai nilai baseline dari program.' : (T[s.value] ? s.value + ' = ' + T[s.value] : ''); }
+					s.addEventListener('change', tampil); tampil();
+				})();
+				</script></div>
 			<div class="fld"><label class="l" for="pr">Periode data</label><input type="text" id="pr" name="periode" maxlength="50" placeholder="Contoh: SNBT 2026 (peminat 2025)" value="<?php echo h($d['periode']) ?>"></div>
 			<div class="fld full"><label class="l" for="sm">Sumber data</label><input type="text" id="sm" name="sumber" maxlength="255" placeholder="Contoh: SNPMB, situs resmi kampus" value="<?php echo h($d['sumber']) ?>"></div>
 		</div>
@@ -119,9 +127,9 @@ include 'partials/header.php';
 ?>
 <div class="ph"><div><h1>Prodi per Kampus</h1><p><?php echo $total ?> penawaran prodi, <?php echo $jResmi ?> di antaranya memiliki data peminat dan daya tampung resmi.</p></div>
 	<div class="act"><a class="btn" href="verifikasi.php">Verifikasi PDDikti</a><a class="btn" href="impor.php">Impor CSV</a><a class="btn btn-p" href="prodi.php?aksi=form<?php echo $fpt ? '&pt=' . $fpt : '' ?>"><?php echo ico('plus') ?>Tambah Prodi</a></div></div>
-<form method="get" class="tbar">
-	<div class="fld"><select name="pt" onchange="this.form.submit()"><option value="0">Semua kampus</option><?php foreach($pts as $t){ ?><option value="<?php echo (int)$t['id'] ?>" <?php echo $fpt == $t['id'] ? 'selected' : '' ?>><?php echo h($t['singkatan']) ?></option><?php } ?></select></div>
-	<div class="fld grow"><input type="text" name="q" placeholder="Cari program..." value="<?php echo h($fq) ?>"></div>
+<form method="get" class="tbar" style="background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:16px;gap:10px">
+	<div class="fld" style="min-width:220px"><select name="pt" onchange="this.form.submit()"><option value="0">Semua kampus</option><?php foreach($pts as $t){ ?><option value="<?php echo (int)$t['id'] ?>" <?php echo $fpt == $t['id'] ? 'selected' : '' ?>><?php echo h($t['singkatan']) ?></option><?php } ?></select></div>
+	<div class="fld" style="flex:1;min-width:200px"><input type="text" name="q" placeholder="Cari program..." value="<?php echo h($fq) ?>"></div>
 	<button class="btn">Cari</button>
 </form>
 <div class="tcard"><div class="tw"><table class="t">

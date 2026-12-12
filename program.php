@@ -2,6 +2,7 @@
 require 'config.php';
 require_once 'lib/riasec.php';
 require_role('admin');
+require_once __DIR__ . '/lib/skala.php';
 $aksi = isset($_GET['aksi']) ? $_GET['aksi'] : '';
 $rumpun = $db->query("select * from rumpun order by id")->fetchAll();
 $mapel  = $db->query("select * from mapel order by id")->fetchAll();
@@ -81,11 +82,12 @@ if($aksi === 'form'){
 	}
 	$skala = array('prospek' => array('Prospek kerja (C3)', '1 = rendah, 5 = sangat tinggi'), 'gaji' => array('Potensi penghasilan (C4)', '1 = rendah, 5 = sangat tinggi'),
 		'biaya' => array('Biaya kuliah baseline (C5)', '1 = murah, 5 = mahal. Dapat ditimpa per prodi.'));
+	$ska = skala_ambil($db);   // patokan skala 1-5 (menu Patokan Skala)
 	$judul = $id ? 'Edit Program' : 'Tambah Program'; $nav = 'program';
 	include 'partials/header.php';
 	?>
 	<div class="ph"><div><h1><?php echo $id ? 'Edit Program' : 'Tambah Program' ?></h1><p>Program adalah bidang studi umum. Atribut ini berlaku untuk semua kampus yang menawarkannya.</p></div>
-		<div class="act"><a class="btn" href="program.php"><?php echo ico('back') ?>Kembali</a></div></div>
+		<div class="act"><a class="btn btn-v" href="skala.php" target="_blank" rel="noopener">Patokan skala</a><a class="btn" href="program.php"><?php echo ico('back') ?>Kembali</a></div></div>
 	<?php if($err != ''){ ?><div class="alert al-r"><?php echo h($err) ?></div><?php } ?>
 	<form method="post" class="card fcard">
 		<?php echo csrf_field() ?>
@@ -98,7 +100,7 @@ if($aksi === 'form'){
 			<?php foreach($skala as $f => $s){ ?>
 			<div class="fld"><label class="l" for="<?php echo $f ?>"><?php echo $s[0] ?></label>
 				<select id="<?php echo $f ?>" name="<?php echo $f ?>"><?php for($i = 1; $i <= 5; $i++){ ?><option value="<?php echo $i ?>" <?php echo $d[$f] == $i ? 'selected' : '' ?>><?php echo $i ?></option><?php } ?></select>
-				<small><?php echo $s[1] ?></small></div>
+				<small><?php echo $s[1] ?></small><small class="skala-live" id="sk_<?php echo $f ?>"></small></div>
 			<?php } ?>
 			<div class="fld"><label class="l" for="ps">Persaingan baseline (C6)</label><input type="number" id="ps" name="persaingan" min="0.1" max="500" step="0.1" value="<?php echo h($d['persaingan'] + 0) ?>">
 				<small>Perkiraan peminat per kursi. Dipakai bila prodi belum punya data peminat dan daya tampung.</small></div>
@@ -124,6 +126,17 @@ if($aksi === 'form'){
 		<?php } ?>
 		<div class="fa"><button type="submit" class="btn btn-p btn-lg">Simpan</button><a href="program.php" class="btn btn-lg">Batal</a></div>
 	</form>
+	<script>
+	(function(){
+		var T = <?php echo json_encode($ska['teks']) ?>;
+		['prospek', 'gaji', 'biaya'].forEach(function(f){
+			var s = document.getElementById(f), o = document.getElementById('sk_' + f);
+			if(!s || !o){ return; }
+			function tampil(){ o.textContent = (T[f] && T[f][s.value]) ? s.value + ' = ' + T[f][s.value] : ''; }
+			s.addEventListener('change', tampil); tampil();
+		});
+	})();
+	</script>
 	<?php
 	include 'partials/footer.php'; exit;
 }

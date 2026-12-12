@@ -300,3 +300,27 @@ a:focus-visible,button:focus-visible,summary:focus-visible,.btn:focus-visible{ou
 td.tgl{white-space:nowrap}
 .ucell b{white-space:nowrap}
 .acts button[name=status]{min-width:106px;justify-content:center}
+
+/* ---------- Patokan skala ---------- */
+.sk-card{margin-bottom:18px}
+.sk-head{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.sk-head h2{margin:0 0 2px;font-size:19px}
+.sk-head .badge{vertical-align:2px;margin-left:6px}
+.sk-rows{display:grid;gap:10px;margin-top:14px}
+.sk-row{display:grid;grid-template-columns:38px 1fr 96px;gap:12px;align-items:center}
+.sk-n{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff;background:#6b78e6}
+.sk-n[data-n="5"]{background:#252f8a}.sk-n[data-n="4"]{background:#3d4cc4}.sk-n[data-n="3"]{background:#6b78e6}.sk-n[data-n="2"]{background:#98a2ee}.sk-n[data-n="1"]{background:#bcc3f4;color:#252f8a}
+.sk-cnt{font-size:12.5px;color:var(--mut);text-align:right;white-space:nowrap}
+.fld textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;resize:vertical}
+.skala-live{display:block;margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--pri-l);color:var(--pri-d);font-size:12.5px;line-height:1.5}
+.skala-live:empty{display:none}
+.skm{display:grid;gap:14px;margin-top:12px}
+.skm>div{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fcfcff}
+.skm h4{margin:0 0 4px;font-size:14px;color:var(--ink)}
+.skm p{margin:0 0 8px;font-size:13px}
+.skm ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.skm li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.5}
+.skm li b{flex:none;width:24px;height:24px;border-radius:8px;background:var(--pri-l);color:var(--pri);display:grid;place-items:center;font-size:12.5px}
+@media(max-width:700px){.sk-row{grid-template-columns:34px 1fr}.sk-cnt{grid-column:2;text-align:left}}
+.sk-row input[type=text]{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.sk-row input[type=text]:focus,.fld textarea:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px rgba(61,76,196,.15)}
