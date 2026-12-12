@@ -1,14 +1,16 @@
 <?php
 require 'config.php';
 require_role('admin');
+require_once __DIR__ . '/lib/kriteria_bakat.php';
 $aksi = isset($_GET['aksi']) ? $_GET['aksi'] : '';
 $SUMBER = array(
 	'minat' => 'Minat siswa', 'akademik' => 'Nilai rapor siswa', 'lokasi' => 'Lokasi kampus (wilayah kuliah pilihan siswa)',
 	'prospek' => 'Prospek kerja (atribut program, skala 1-5)', 'gaji' => 'Potensi penghasilan (atribut program, skala 1-5)',
 	'biaya' => 'Biaya kuliah (skala 1-5)', 'persaingan' => 'Persaingan masuk (peminat per kursi SNBT)',
 	'akreditasi' => 'Akreditasi prodi (Unggul/A, Baik Sekali/B, Baik/C)', 'kustom' => 'Kustom (nilai diisi manual per prodi)',
+	'bakat' => 'Kecocokan tipe minat RIASEC siswa dengan program (tes minat)',
 );
-$KHUSUS = array('minat', 'akademik', 'lokasi');   // dihitung dari isian siswa: tidak dapat dihapus
+$KHUSUS = array('minat', 'akademik', 'lokasi', 'bakat');   // dihitung dari isian siswa: tidak dapat dihapus
 $jAktif = (int)$db->query("select count(*) from kriteria where aktif=1")->fetchColumn();
 $CATATAN = 'Perubahan himpunan kriteria aktif membuat siswa perlu menyimpan ulang perbandingan AHP (pasangan baru terisi "sama penting").';
 
@@ -113,6 +115,15 @@ if($aksi === 'form'){
 	include 'partials/footer.php'; exit;
 }
 
+// ---- paket Passion & Bakat ----
+if(is_post() && isset($_POST['paket'])){
+	csrf_check();
+	$hasil = kriteria_paket_bakat($db);
+	if($hasil === true){ flash('Paket Passion & Bakat diterapkan. Siswa perlu menyimpan ulang Prioritas dan mengikuti tes minat RIASEC; analisis lama tetap tersimpan.'); }
+	else { flash($hasil, 'err'); }
+	redirect('kriteria.php');
+}
+
 // ---- daftar ----
 $rows = kriteria_list($db, true);
 $judul = 'Kriteria'; $nav = 'kriteria';
@@ -120,6 +131,14 @@ include 'partials/header.php';
 ?>
 <div class="ph"><div><h1>Kriteria Penilaian</h1><p>Atur kriteria yang dipakai dalam AHP dan TOPSIS. Aktif: <?php echo $jAktif ?> dari maksimal <?php echo MAKS_KRITERIA ?>.</p></div>
 	<div class="act"><a class="btn btn-p" href="kriteria.php?aksi=form"><?php echo ico('plus') ?>Tambah Kriteria</a></div></div>
+<?php $ps = kriteria_paket_status($db); $paketSelesai = ($ps['bakat'] && !$ps['persaingan'] && !$ps['gaji']); ?>
+<div class="card paket">
+	<div><b>Paket Passion &amp; Bakat</b>
+		<p class="muted">Menonaktifkan Persaingan Masuk dan Potensi Penghasilan (datanya sulit diperoleh), lalu mengaktifkan kriteria Kecocokan Tipe Minat (RIASEC) agar peringkat lebih mengikuti passion dan kecenderungan siswa. Persaingan tetap dipakai sebagai kartu risiko di halaman Hasil. Semua bisa diatur ulang dari tabel di bawah.</p></div>
+	<?php if(!$paketSelesai){ ?>
+	<form method="post"><?php echo csrf_field() ?><button class="btn btn-p" name="paket" value="bakat" data-confirm="Terapkan paket? Persaingan Masuk dan Potensi Penghasilan dinonaktifkan, Kecocokan Tipe Minat diaktifkan. Siswa harus menyimpan ulang Prioritas dan mengikuti tes minat.">Terapkan paket</button></form>
+	<?php } else { ?><span class="badge b-top">Sudah diterapkan</span><?php } ?>
+</div>
 <div class="alert al-y"><?php echo h($CATATAN) ?></div>
 <div class="tcard"><div class="tw"><table class="t">
 	<thead><tr><th>Kode</th><th>Kriteria</th><th>Jenis</th><th>Sumber nilai</th><th class="c">Status</th><th class="r" width="190">Aksi</th></tr></thead>

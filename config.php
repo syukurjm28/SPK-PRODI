@@ -114,4 +114,3 @@ function pddikti_tag($prodi, $pt, $label = 'PDDikti'){
 	return '<a class="pddikti" href="' . h(pddikti_link($prodi, $pt)) . '" target="_blank" rel="noopener" title="Cek prodi ini di PDDikti: ' . h(pddikti_kunci($prodi, $pt)) . '">' . $label . ' &#8599;</a>';
 }
 
-

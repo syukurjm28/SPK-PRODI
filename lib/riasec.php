@@ -1,6 +1,6 @@
 <?php
 // RIASEC (Holland): tes minat mini, pencocokan dengan kode program, dan kartu "Gambaran & Realita".
-// Pencocokan RIASEC bersifat informasi tambahan; TIDAK mengubah nilai V TOPSIS.
+// Pencocokan RIASEC: informasi tambahan (Cocok Bakat), dan menjadi kriteria TOPSIS 'Kecocokan Tipe Minat' (sumber 'bakat') bila kriteria itu aktif.
 
 function riasec_tipe(){
 	return array(
@@ -176,17 +176,17 @@ function riasec_per_rumpun($db, $rs){
 }
 
 // ---- Alur pengisian siswa: Tes Minat -> Data Diri -> Prioritas (AHP) -> Hasil ----
-// Tes Minat disarankan tetapi tidak wajib (tidak memengaruhi perhitungan), jadi tidak memblokir langkah lain.
+// Tes Minat wajib selama kriteria 'bakat' aktif (lihat status_siswa); bila tidak aktif, tes hanya disarankan.
 function alur_status($db, $uid){
 	$st = status_siswa($db, $uid);
 	$q = $db->prepare("select count(*) from analisis where id_user=?"); $q->execute(array($uid));
 	$sudahHitung = ((int)$q->fetchColumn() > 0);
 	$siap = ($st['profil'] && $st['ahp']);
-	// Tiga langkah. Tes minat (RIASEC) opsional dan diakses dari halaman Profil.
+	// Tiga langkah. Tes minat (RIASEC) bagian dari Profil: wajib bila kriteria 'bakat' aktif, selain itu opsional.
 	$l = array(
-		array('key' => 'profil', 'nama' => 'Profil', 'sub' => 'Nilai, minat, kampus', 'href' => 'profil.php',
+		array('key' => 'profil', 'nama' => 'Profil', 'sub' => 'Nilai, minat, kampus', 'href' => ($st['data_diri'] && !$st['riasec']) ? 'riasec.php' : 'profil.php',
 			'done' => $st['profil'], 'kunci' => false,
-			'info' => 'Isi nilai rapor, minat bidang studi, dan preferensi kampus. Tes minat RIASEC bersifat opsional.'),
+			'info' => $st['riasec_wajib'] ? 'Isi nilai rapor, minat bidang studi, dan preferensi kampus, lalu ikuti tes minat RIASEC (sekitar 3 menit).' : 'Isi nilai rapor, minat bidang studi, dan preferensi kampus. Tes minat RIASEC bersifat opsional.'),
 		array('key' => 'ahp', 'nama' => 'Prioritas', 'sub' => 'Pilih yang terpenting', 'href' => 'ahp.php',
 			'done' => $st['ahp'], 'kunci' => false,
 			'info' => 'Pilih gaya cepat atau geser slider untuk menentukan seberapa penting biaya, prospek, lokasi, dan kriteria lain bagimu.'),

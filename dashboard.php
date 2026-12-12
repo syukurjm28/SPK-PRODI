@@ -5,7 +5,7 @@ require_once 'lib/riasec.php';
 require_role('siswa');
 $uid = user()['id'];
 $st = status_siswa($db, $uid);
-if(!$st['profil']){ redirect('profil.php'); }
+if(!$st['profil']){ redirect($st['data_diri'] ? 'riasec.php' : 'profil.php'); }
 if(!$st['ahp']){ redirect('ahp.php'); }
 $q = $db->prepare("select count(*) from analisis where id_user=?"); $q->execute(array($uid));
 if((int)$q->fetchColumn() > 0){ redirect('hasil.php'); }

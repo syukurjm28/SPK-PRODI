@@ -28,6 +28,9 @@ include 'partials/header.php';
 ?>
 <div class="ph"><div><h1>Tes Minat (RIASEC)</h1><p>24 pernyataan singkat untuk mengenali tipe minatmu. Tidak ada jawaban benar atau salah.</p></div></div>
 <?php $langkah_aktif = 'profil'; include 'partials/langkah.php'; ?>
+<?php $stR = status_siswa($db, $u['id']); if($stR['riasec_wajib'] && !$rs){ ?>
+<div class="alert" style="background:#f4f6ff;color:#2f3ca3;border:1px solid #d4d9f5">Tes ini <b>wajib</b>: hasilnya dipakai sebagai kriteria Kecocokan Tipe Minat dalam peringkat prodi. Cukup sekitar 3 menit.</div>
+<?php } ?>
 
 <?php if($rs){
 	$kode = $rs['kode'];

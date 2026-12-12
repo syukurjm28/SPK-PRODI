@@ -3,6 +3,8 @@ require 'config.php';
 $kr = kriteria_list($db);
 require_once __DIR__ . '/lib/skala.php';
 $ska = skala_ambil($db);
+$aktifS = array();
+foreach($kr as $k){ $aktifS[$k['sumber']] = true; }
 $skaLab = array('prospek' => 'C3 Prospek Kerja', 'gaji' => 'C4 Potensi Penghasilan', 'biaya' => 'C5 Biaya Kuliah');
 foreach($kr as $k){ if(isset($skaLab[$k['sumber']])){ $skaLab[$k['sumber']] = $k['kode'] . ' ' . $k['nama']; } }
 $judul = 'Metode'; $nav = 'metode';
@@ -81,10 +83,10 @@ include 'partials/header.php';
 
 		<section id="fitur" class="msec">
 			<div class="msec-h"><span class="msec-n msec-n2">+</span><div><h2>Fitur pendukung</h2>
-				<p class="muted">Fitur berikut memberi informasi tambahan. <span class="badge b-mid">Tidak mengubah peringkat</span> Nilai V dan peringkat TOPSIS hanya ditentukan oleh AHP dan kriteria di atas.</p></div></div>
+				<p class="muted">Fitur berikut memberi informasi tambahan. <span class="badge b-mid">Tidak mengubah peringkat</span> Nilai V dan peringkat TOPSIS ditentukan oleh AHP dan kriteria di atas<?php echo isset($aktifS['bakat']) ? ', termasuk kecocokan RIASEC yang dihitung sebagai kriteria Kecocokan Tipe Minat' : '' ?>.</p></div></div>
 			<div class="fgrid">
 				<div class="fcard"><span class="fi"><?php echo ico('user') ?></span><h3>Tes minat RIASEC</h3><p class="muted">24 pernyataan, 4 per tipe (R, I, A, S, E, C), dengan satu butir terbalik per tipe. Skala setuju 1 sampai 5; skor tiap tipe 4 sampai 20. Tiga huruf tertinggi menjadi kode minatmu.</p></div>
-				<div class="fcard"><span class="fi"><?php echo ico('trophy') ?></span><h3>Cocok Bakat</h3><p class="muted">Kecocokan kode RIASEC kamu dengan kode tiap prodi, dihitung dengan model heksagon Holland. Huruf dibandingkan per posisi dengan bobot 3-2-1. Prodi yang juga masuk 10 besar TOPSIS diberi tanda.</p></div>
+				<div class="fcard"><span class="fi"><?php echo ico('trophy') ?></span><h3>Cocok Bakat</h3><p class="muted">Kecocokan kode RIASEC kamu dengan kode tiap prodi, dihitung dengan model heksagon Holland. Huruf dibandingkan per posisi dengan bobot 3-2-1. Prodi yang juga masuk 10 besar TOPSIS diberi tanda.<?php echo isset($aktifS['bakat']) ? ' Nilai kecocokan yang sama dipakai kriteria Kecocokan Tipe Minat pada peringkat.' : '' ?></p></div>
 				<div class="fcard"><span class="fi"><?php echo ico('book') ?></span><h3>Kartu realita dan Karier</h3><p class="muted">Gambaran umum kuliah serta peta jalur karier bercabang per prodi, dengan perkiraan peran dan penghasilan. Ini panduan umum, bukan data resmi.</p></div>
 				<div class="fcard"><span class="fi"><?php echo ico('scale') ?></span><h3>Bandingkan</h3><p class="muted">Membandingkan 2 sampai 4 prodi dari hasil analisismu secara berdampingan.</p></div>
 				<div class="fcard"><span class="fi"><?php echo ico('edit') ?></span><h3>Ringkasan untuk kamu</h3><p class="muted">Penjelasan singkat hasil. Dibuat dengan bantuan AI bila tersedia; jika tidak, disusun otomatis dari data hasil.</p></div>
@@ -112,14 +114,21 @@ include 'partials/header.php';
 	<details class="dt"><summary>Minat dan akademik</summary><div class="note-body muted"><b>Minat</b> dihitung dari tingkat ketertarikan yang kamu isi di Profil, bukan dari tes RIASEC. <b>Akademik</b> bersifat personal, dihitung dari isian siswa. Akademik = rata-rata nilai rapor yang dibobot relevansi mata pelajaran terhadap program.</div></details>
 	<details class="dt"><summary>Lokasi kampus</summary><div class="note-body muted"><b>Lokasi kampus</b> juga personal: kampus di kota/kabupaten pilihan siswa bernilai 5, di provinsi yang sama 3,5 (bila siswa memilih kota; 5 bila hanya memilih provinsi), lainnya 2. Tanpa preferensi, semua kampus bernilai sama.</div></details>
 	<details class="dt"><summary>Akreditasi</summary><div class="note-body muted"><b>Akreditasi</b> prodi PTS diambil dari Data Akreditasi Prodi LLDIKTI Wilayah VI: Unggul/A = 5, Baik Sekali/B = 4, Baik/C dan terakreditasi tanpa peringkat = 3, belum terakreditasi = 2. SK yang sudah kedaluwarsa dianggap belum diketahui, dan nilai yang belum diketahui diisi <b>median</b> prodi yang akreditasinya diketahui (skala ordinal, sehingga median, bukan rata-rata) dan ditandai estimasi. <b>PTN belum memiliki data akreditasi</b> pada sistem ini, sehingga nilainya estimasi; kolom <i>Rentang</i> pada hasil menunjukkan seberapa jauh peringkat berubah bila estimasi itu meleset (kuartil data terukur).</div></details>
+	<?php if(isset($aktifS['persaingan'])){ ?>
 	<details class="dt"><summary>Persaingan masuk</summary><div class="note-body muted"><b>Persaingan masuk</b> = peminat per kursi SNBT. Untuk prodi yang datanya tersedia di SNPMB dipakai angka resmi (label <i>Resmi</i>). Prodi sejenis tanpa data resmi ditaksir dengan median rasio resmi program yang sama, lalu baseline program bila belum ada sama sekali (label <i>Estimasi</i>). SNBT hanya untuk PTN, jadi untuk prodi <b>PTS tanpa data</b> nilainya <b>netral</b> (median seluruh rasio resmi), tidak dianggap lebih ketat atau lebih longgar dari PTN; isi data peminat dan daya tampung kampus pada menu Prodi bila tersedia. Perilaku lama (taksiran program untuk PTS) dapat dipulihkan lewat konstanta <code>PERSAINGAN_PTS</code>.</div></details>
+	<?php } ?>
+	<?php if(isset($aktifS['prospek']) || isset($aktifS['gaji']) || isset($aktifS['biaya'])){ ?>
 	<details class="dt"><summary>Prospek, penghasilan, dan biaya</summary><div class="note-body muted"><b>Prospek kerja, potensi penghasilan, dan biaya</b> adalah skala relatif 1-5 yang bersifat penilaian kualitatif, bukan angka resmi. Patokan arti tiap skor:
 		<div class="skm">
-			<?php foreach(array('prospek', 'gaji', 'biaya') as $sm){ ?>
+			<?php foreach(array('prospek', 'gaji', 'biaya') as $sm){ if(!isset($aktifS[$sm])){ continue; } ?>
 			<div><h4><?php echo h($skaLab[$sm]) ?></h4><p><?php echo h($ska['teks'][$sm][0]) ?></p>
 				<ul><?php for($n = 5; $n >= 1; $n--){ ?><li><b><?php echo $n ?></b><span><?php echo h($ska['teks'][$sm][$n]) ?></span></li><?php } ?></ul></div>
 			<?php } ?>
 		</div></div></details>
+	<?php } ?>
+	<?php if(isset($aktifS['bakat'])){ ?>
+	<details class="dt"><summary>Kecocokan tipe minat (RIASEC)</summary><div class="note-body muted"><b>Kecocokan tipe minat</b> membandingkan tiga huruf RIASEC tertinggi dari tes minatmu dengan kode RIASEC program, memakai model heksagon Holland: huruf sama bernilai 1, bersebelahan 2/3, berselang satu 1/3, berhadapan 0. Posisi pertama, kedua, dan ketiga berbobot 3, 2, dan 1. Hasil 0 sampai 1 diubah ke skala 1-5 (nilai = 1 + 4 &times; kecocokan). Prodi dari program yang kode RIASEC-nya belum diisi diberi nilai median dan ditandai estimasi. Kriteria ini mengukur kecocokan minat dan kepribadian vokasional, bukan tes kemampuan; kemampuan akademik diwakili kriteria Kesesuaian Akademik. Selama kriteria ini aktif, tes minat wajib diikuti.</div></details>
+	<?php } ?>
 	<details class="dt"><summary>Filter kampus</summary><div class="note-body muted"><b>Filter kampus</b> (jenis PT dan wilayah) adalah batasan keras: prodi di luar filter tidak ikut dihitung. Berbeda dengan <i>wilayah pilihan</i> yang hanya menambah skor Lokasi.</div></details>
 	<details class="dt"><summary>Verifikasi ke PDDikti</summary><div class="note-body muted"><b>Verifikasi ke PDDikti</b>: PDDikti tidak menyediakan API publik resmi, jadi setiap prodi ditautkan ke halaman pencarian PDDikti dan admin mencatat tanggal pencocokan lewat halaman verifikasi PDDikti.</div></details>
 	<details class="dt"><summary>Kriteria kustom</summary><div class="note-body muted">Kriteria <b>kustom</b> buatan admin diisi manual per prodi. Nilai yang kosong diisi rata-rata seluruh prodi.</div></details>

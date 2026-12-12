@@ -1,16 +1,17 @@
 <?php
 require 'config.php';
 if(user()){ redirect(home_url()); }
+try { $bakatAktif = (bool)$db->query("select count(*) from kriteria where sumber='bakat' and aktif=1")->fetchColumn(); } catch(Exception $e){ $bakatAktif = false; }
 $judul = 'Pilih Prodi dengan Data'; $nav = 'home';
 include 'partials/header.php';
 ?>
-<section class="hero">
+<section class="hero hero2">
 	<span class="eyebrow">Untuk siswa kelas 12</span>
 	<h1>Pilih jurusan dengan data, bukan tebakan.</h1>
 	<p>Isi profil, tentukan prioritasmu, lalu lihat peringkat program studi yang paling cocok beserta gambaran kuliahnya. Hanya beberapa menit.</p>
 	<div class="hero-cta">
-		<a class="btn btn-p btn-lg" href="register.php">Mulai sekarang</a>
-		<a class="btn btn-lg" href="metode.php">Lihat cara kerja</a>
+		<a class="btn btn-lg btn-w2" href="register.php">Mulai Sekarang</a>
+		<a class="btn btn-lg btn-o" href="metode.php">Lihat Cara Kerja</a>
 	</div>
 	<ul class="hero-facts">
 		<li>3 langkah singkat</li>
@@ -21,7 +22,7 @@ include 'partials/header.php';
 
 <h2 class="sec">Tiga langkah menuju rekomendasi</h2>
 <div class="grid g3 steps">
-	<div class="card st"><h3>Isi profilmu</h3><p class="muted">Nilai rapor, minat pada tiap bidang studi, dan preferensi kampus. Tes minat RIASEC bersifat opsional dan hanya memberi petunjuk tambahan.</p></div>
+	<div class="card st"><h3>Isi profilmu</h3><p class="muted">Nilai rapor, minat pada tiap bidang studi, dan preferensi kampus. <?php echo $bakatAktif ? 'Tes minat RIASEC (sekitar 3 menit) ikut menentukan peringkat lewat kriteria Kecocokan Tipe Minat.' : 'Tes minat RIASEC bersifat opsional dan hanya memberi petunjuk tambahan.' ?></p></div>
 	<div class="card st"><h3>Tentukan prioritas</h3><p class="muted">Pilih gaya cepat atau geser slider untuk tiap kriteria. AHP mengubahnya menjadi bobot, dan mode Lanjutan tersedia bagi yang ingin membandingkan dua per dua.</p></div>
 	<div class="card st"><h3>Lihat hasilnya</h3><p class="muted">TOPSIS meranking prodi sesuai bobotmu, lengkap dengan risiko, realita kuliah, jalur karier, dan rincian perhitungan.</p></div>
 </div>
@@ -30,7 +31,7 @@ include 'partials/header.php';
 	<div>
 		<h2>Supaya tidak salah jurusan</h2>
 		<p class="muted">Banyak orang kaget setelah masuk karena yang dibayangkan berbeda dengan yang dijalani. Untuk setiap program kamu akan melihat gambaran yang lebih jujur.</p>
-		<p class="muted note-sm">Konten realita adalah panduan umum, bukan data resmi. Sebelum mendaftar, cocokkan dengan kampus yang kamu tuju dan cek akreditasi di PDDikti.</p>
+		<p class="muted" style="margin-top:10px;font-size:13.5px">Konten realita adalah panduan umum, bukan data resmi. Sebelum mendaftar, cocokkan dengan kampus yang kamu tuju dan cek akreditasi di PDDikti.</p>
 	</div>
 	<ul class="checks">
 		<li><?php echo ico('check') ?><span><b>Apa yang benar-benar dipelajari</b> di program itu</span></li>
@@ -51,6 +52,6 @@ include 'partials/header.php';
 
 <div class="cta-band">
 	<div><h2>Siap menemukan arahmu?</h2><p>Buat akun atau masuk untuk melanjutkan analisis. Ingin mencoba lebih dulu? Hubungi admin untuk akun demo.</p></div>
-	<div class="hero-cta"><a class="btn btn-p btn-lg" href="register.php">Daftar</a><a class="btn btn-lg" href="login.php">Masuk</a></div>
+	<div class="hero-cta"><a class="btn btn-lg btn-w2" href="register.php">Daftar</a><a class="btn btn-lg btn-o" href="login.php">Masuk</a></div>
 </div>
 <?php include 'partials/footer.php'; ?>

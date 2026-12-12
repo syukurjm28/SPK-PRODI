@@ -51,6 +51,7 @@ if(is_post()){
 		simpan_filter($db, $uid, isset($_POST['f_jenis']) ? $_POST['f_jenis'] : '', isset($_POST['f_prov']) ? $_POST['f_prov'] : array());
 		flash('Profil tersimpan.');
 		$st = status_siswa($db, $uid);
+		if(!$st['riasec']){ redirect('riasec.php'); }   // tes minat wajib selama kriteria Kecocokan Tipe Minat aktif
 		redirect($st['ahp'] ? 'hasil.php' : 'ahp.php');
 	}
 }
@@ -63,7 +64,10 @@ include 'partials/header.php';
 <div class="ph"><div><h1>Profil</h1><p>Satu halaman, sekitar 4 menit: nilai rapor, minat bidang, dan preferensi kampus. Dipakai untuk kriteria kesesuaian akademik, minat, dan lokasi.</p></div></div>
 <?php $langkah_aktif = 'profil'; include 'partials/langkah.php'; ?>
 <?php if($err != ''){ ?><div class="alert al-r"><?php echo h($err) ?></div><?php } ?>
-<?php if(!$rs){ ?>
+<?php $wajibRiasec = status_siswa($db, $uid); $wajibRiasec = $wajibRiasec['riasec_wajib']; ?>
+<?php if(!$rs && $wajibRiasec){ ?>
+<div class="al-next"><div><b>Tes minat RIASEC (wajib, sekitar 3 menit)</b><br><span>Hasilnya dipakai sebagai kriteria Kecocokan Tipe Minat dalam peringkat prodi. Setelah profil ini disimpan, kamu akan langsung diarahkan ke tes.</span></div><div><a class="btn btn-s" href="riasec.php">Ikuti tes sekarang</a></div></div>
+<?php } else if(!$rs){ ?>
 <div class="al-next"><div><b>Tes minat RIASEC (opsional, 3 menit)</b><br><span>Memberi petunjuk keselarasan tiap bidang di bawah dan kartu realita di halaman Hasil. Simpan profilmu dulu bila sudah mengisi, lalu kembali ke sini.</span></div><div><a class="btn btn-s" href="riasec.php">Ikuti tes</a></div></div>
 <?php } ?>
 <form method="post">
@@ -82,7 +86,7 @@ include 'partials/header.php';
 		<h2>2. Minat bidang studi</h2>
 		<p class="muted" style="margin-bottom:8px">Seberapa tertarik kamu pada tiap bidang? (1 = tidak tertarik, 5 = sangat tertarik)</p>
 		<?php if($rs && count($rr)){ ?>
-		<div class="alert" style="margin:10px 0;background:#f4f6ff;color:#2f3ca3;border:1px solid #d4d9f5">Kode RIASEC-mu: <b><?php echo h($rs['kode']) ?></b>. Petunjuk di bawah tiap bidang hanya bahan berpikir dan tidak memengaruhi perhitungan. <a href="riasec.php">Ulangi tes</a></div>
+		<div class="alert" style="margin:10px 0;background:#f4f6ff;color:#2f3ca3;border:1px solid #d4d9f5">Kode RIASEC-mu: <b><?php echo h($rs['kode']) ?></b>. <?php echo $wajibRiasec ? 'Kecocokan tipe minat ini ikut dihitung lewat kriteria Kecocokan Tipe Minat; petunjuk di bawah tiap bidang hanya bahan berpikir.' : 'Petunjuk di bawah tiap bidang hanya bahan berpikir dan tidak memengaruhi perhitungan.' ?> <a href="riasec.php">Ulangi tes</a></div>
 		<?php } ?>
 		<?php foreach($rumpun as $r){ ?>
 		<div class="minat" data-lv="<?php echo isset($rr[$r['id']]) ? $rr[$r['id']]['level'] : -1 ?>">
@@ -125,6 +129,11 @@ include 'partials/header.php';
 		<div class="fa"><button type="submit" class="btn btn-p btn-lg">Simpan &amp; Lanjut<?php echo ico('next') ?></button></div>
 	</div>
 </form>
+<style>
+.rs-hint{display:block;margin-top:4px}
+.rs-warn{display:block;margin-top:4px;font-size:13px;color:#8a5a00;background:#fff6e0;border:1px solid #f0dca8;border-radius:8px;padding:6px 10px}
+.rs-warn[hidden]{display:none}
+</style>
 <script>
 (function(){
 	var rows = document.querySelectorAll('.minat[data-lv]');

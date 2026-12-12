@@ -9,9 +9,9 @@ $teks = $ska['teks'];
 $err = '';
 
 // label kriteria dari tabel kriteria (kode, nama, jenis); cadangan bila belum ada
-$lab = array('prospek' => array('C3', 'Prospek Kerja', 'benefit'), 'gaji' => array('C4', 'Potensi Penghasilan', 'benefit'), 'biaya' => array('C5', 'Biaya Kuliah', 'cost'));
-foreach($db->query("select sumber, kode, nama, jenis from kriteria where sumber in ('prospek','gaji','biaya')")->fetchAll() as $r){
-	$lab[$r['sumber']] = array($r['kode'], $r['nama'], $r['jenis']);
+$lab = array('prospek' => array('C3', 'Prospek Kerja', 'benefit', 1), 'gaji' => array('C4', 'Potensi Penghasilan', 'benefit', 1), 'biaya' => array('C5', 'Biaya Kuliah', 'cost', 1));
+foreach($db->query("select sumber, kode, nama, jenis, aktif from kriteria where sumber in ('prospek','gaji','biaya')")->fetchAll() as $r){
+	$lab[$r['sumber']] = array($r['kode'], $r['nama'], $r['jenis'], (int)$r['aktif']);
 }
 
 if(is_post()){
@@ -60,7 +60,7 @@ include 'partials/header.php';
 	<section class="card sk-card">
 		<div class="sk-head">
 			<span class="k-code"><?php echo h($l[0]) ?></span>
-			<div><h2><?php echo h($l[1]) ?> <span class="badge <?php echo $l[2] === 'cost' ? 'b-mid' : 'b-top' ?>"><?php echo h($l[2]) ?></span></h2>
+			<div><h2><?php echo h($l[1]) ?> <span class="badge <?php echo $l[2] === 'cost' ? 'b-mid' : 'b-top' ?>"><?php echo h($l[2]) ?></span><?php if(!$l[3]){ ?> <span class="badge b-none" title="Kriteria ini sedang nonaktif, jadi tidak dipakai dalam perhitungan">nonaktif</span><?php } ?></h2>
 				<span class="muted"><?php echo $l[2] === 'cost' ? 'Makin rendah skor makin baik.' : 'Makin tinggi skor makin baik.' ?><?php echo isset($ska['diperbarui'][$s]) ? ' Terakhir diperbarui ' . h(date('d M Y, H:i', strtotime($ska['diperbarui'][$s]))) . '.' : '' ?></span></div>
 		</div>
 		<div class="fld"><label class="l" for="t_<?php echo $s ?>_0">Yang diukur</label>

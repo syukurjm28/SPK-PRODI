@@ -31,9 +31,15 @@ function kriteria_list($db, $semua = false){
 
 // Status kelengkapan data siswa terhadap kriteria aktif saat ini
 function status_siswa($db, $uid){
+	require_once __DIR__ . '/riasec.php';
 	$jm = (int)$db->query("select count(*) from mapel")->fetchColumn();
 	$jr = (int)$db->query("select count(*) from rumpun")->fetchColumn();
-	$jk = count(kriteria_list($db));
+	$krAktif = kriteria_list($db);
+	$jk = count($krAktif);
+	// bila kriteria Kecocokan Tipe Minat (sumber 'bakat') aktif, tes RIASEC wajib diikuti
+	$wajibRiasec = false;
+	foreach($krAktif as $kk){ if($kk['sumber'] === 'bakat'){ $wajibRiasec = true; } }
+	$riasecOk = !$wajibRiasec || (riasec_ambil($db, $uid) !== null);
 	$q = $db->prepare("select count(*) from siswa_nilai where id_user=?"); $q->execute(array($uid)); $nilai = (int)$q->fetchColumn();
 	$q = $db->prepare("select count(*) from siswa_minat where id_user=?"); $q->execute(array($uid)); $minat = (int)$q->fetchColumn();
 	$q = $db->prepare("select count(*) from ahp_banding b
@@ -41,7 +47,10 @@ function status_siswa($db, $uid){
 		join kriteria k2 on k2.id=b.id_k2 and k2.aktif=1 where b.id_user=?");
 	$q->execute(array($uid)); $ahp = (int)$q->fetchColumn();
 	return array(
-		'profil' => ($nilai >= $jm && $minat >= $jr),
+		'profil' => ($nilai >= $jm && $minat >= $jr && $riasecOk),
+		'data_diri' => ($nilai >= $jm && $minat >= $jr),
+		'riasec_wajib' => $wajibRiasec,
+		'riasec' => $riasecOk,
 		'ahp'    => ($jk >= MIN_KRITERIA && $ahp >= $jk * ($jk - 1) / 2),
 	);
 }
@@ -106,9 +115,11 @@ function badge_akr($txt, $exp = false){
 // Nilai kriteria mengikuti kolom `sumber` pada tabel kriteria.
 // Nilai yang tidak terukur diimputasi dan DITANDAI pada $alt['est'][id_kriteria]:
 //  - Akreditasi (skala ordinal) yang tidak diketahui -> median akreditasi seluruh prodi yang diketahui (bukan rata-rata)
+//  - Kecocokan tipe minat (RIASEC) untuk program tanpa kode RIASEC -> median kecocokan program lain
 //  - Persaingan tanpa data resmi -> taksiran (PTN: median program/baseline; PTS: lihat PERSAINGAN_PTS)
 //  - Kriteria kustom yang kosong -> rata-rata kolom
 function matriks_keputusan($db, $uid, $kr){
+	require_once __DIR__ . '/riasec.php';
 	$nilai = array(); $minat = array(); $pm = array(); $kv = array();
 	$q = $db->prepare("select id_mapel, nilai from siswa_nilai where id_user=?"); $q->execute(array($uid));
 	foreach($q->fetchAll() as $r){ $nilai[$r['id_mapel']] = (float)$r['nilai']; }
@@ -116,6 +127,24 @@ function matriks_keputusan($db, $uid, $kr){
 	foreach($q->fetchAll() as $r){ $minat[$r['id_rumpun']] = (float)$r['skor']; }
 	foreach($db->query("select * from program_mapel")->fetchAll() as $r){ $pm[$r['id_program']][$r['id_mapel']] = (int)$r['bobot']; }
 	foreach($db->query("select * from prodi_nilai")->fetchAll() as $r){ $kv[$r['id_prodi']][$r['id_kriteria']] = (float)$r['nilai']; }
+	// Kriteria 'bakat': kecocokan tipe minat RIASEC siswa dengan kode RIASEC tiap program (program_realita.riasec),
+	// kongruensi Holland 0..1 diubah ke skala 1-5. Program tanpa kode diberi median dan ditandai estimasi.
+	$bakatProg = array(); $medBakat = 3.0; $adaBakat = false;
+	foreach($kr as $kk){ if($kk['sumber'] === 'bakat'){ $adaBakat = true; } }
+	if($adaBakat){
+		$rsB = riasec_ambil($db, $uid);
+		if($rsB !== null){
+			try {
+				foreach($db->query("select id_program, riasec from program_realita")->fetchAll() as $rb){
+					$bakatProg[(int)$rb['id_program']] = 1 + 4 * riasec_kecocokan($rsB['skor'], $rb['riasec']);
+				}
+			} catch(Exception $e){}
+		}
+		if(count($bakatProg)){
+			$bv = array_values($bakatProg); sort($bv); $bc = count($bv);
+			$medBakat = ($bc % 2) ? $bv[(int)(($bc - 1) / 2)] : ($bv[$bc / 2 - 1] + $bv[$bc / 2]) / 2;
+		}
+	}
 	$rata = count($nilai) ? array_sum($nilai) / count($nilai) : 0;
 	$q = $db->prepare("select pref_provinsi, pref_kota from users where id=?"); $q->execute(array($uid));
 	$us = $q->fetch();
@@ -191,11 +220,13 @@ function matriks_keputusan($db, $uid, $kr){
 			'persaingan' => $pers,
 			'lokasi'     => skor_lokasi($pref, $prefKota, $p['provinsi'], $p['kota']),
 			'akreditasi' => ($akrNilai !== null ? $akrNilai : $medAkr),
+			'bakat'      => isset($bakatProg[(int)$p['id_program']]) ? $bakatProg[(int)$p['id_program']] : $medBakat,
 		);
 		$x = array(); $est = array();
 		foreach($kr as $k){
 			if($k['sumber'] === 'persaingan' && !$resmi){ $est[$k['id']] = 1; }
 			if($k['sumber'] === 'akreditasi' && $akrNilai === null){ $est[$k['id']] = 1; }
+			if($k['sumber'] === 'bakat' && !isset($bakatProg[(int)$p['id_program']])){ $est[$k['id']] = 1; }
 			if($k['sumber'] === 'kustom'){ $x[$k['id']] = isset($kv[$p['id']][$k['id']]) ? $kv[$p['id']][$k['id']] : null; }
 			else { $x[$k['id']] = isset($sumber[$k['sumber']]) ? $sumber[$k['sumber']] : null; }
 		}
@@ -243,7 +274,7 @@ function skenario_peringkat($alts, $kr, $bobot, $dasar){
 	$rent = peringkat_blok($dasar);
 	$batas = array();
 	foreach($kr as $k){
-		if($k['sumber'] !== 'akreditasi' && $k['sumber'] !== 'persaingan'){ continue; }
+		if($k['sumber'] !== 'akreditasi' && $k['sumber'] !== 'persaingan' && $k['sumber'] !== 'bakat'){ continue; }
 		$v = array();
 		foreach($alts as $a){ if(empty($a['est'][$k['id']])){ $v[] = $a['x'][$k['id']]; } }
 		if(count($v) < 4){ continue; }   // data terukur terlalu sedikit untuk kuartil yang bermakna
@@ -273,7 +304,7 @@ function jalankan_analisis($db, $uid){
 	$n = count($kr);
 	if($n < MIN_KRITERIA){ return 'Kriteria aktif kurang dari ' . MIN_KRITERIA . '. Hubungi admin.'; }
 	$st = status_siswa($db, $uid);
-	if(!$st['profil']){ return 'Lengkapi dulu nilai rapor dan minatmu di menu Data Diri.'; }
+	if(!$st['profil']){ return 'Lengkapi dulu nilai rapor, minat, dan tes minat RIASEC di menu Profil.'; }
 	if(!$st['ahp']){ return 'Lengkapi dulu perbandingan prioritas (AHP). Kriteria mungkin baru diubah admin.'; }
 
 	$idx = array();
