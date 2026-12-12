@@ -2,6 +2,8 @@
 require 'config.php';
 require_role('admin');
 require_once __DIR__ . '/lib/skala.php';
+require_once __DIR__ . '/lib/belajar.php';
+belajar_siap($db);   // memastikan tabel tuntutan program ada (untuk jumlah program per skor)
 
 $siap = skala_siap($db);
 $ska = skala_ambil($db);
@@ -10,6 +12,7 @@ $err = '';
 
 // label kriteria dari tabel kriteria (kode, nama, jenis); cadangan bila belum ada
 $lab = array('prospek' => array('C3', 'Prospek Kerja', 'benefit', 1), 'gaji' => array('C4', 'Potensi Penghasilan', 'benefit', 1), 'biaya' => array('C5', 'Biaya Kuliah', 'cost', 1));
+foreach(array('tuntutan_hitungan' => 'Hitungan', 'tuntutan_hafalan' => 'Hafalan & teori', 'tuntutan_praktik' => 'Praktik', 'tuntutan_kreativitas' => 'Kreativitas') as $kT => $vT){ $lab[$kT] = array('T' . (array_search($kT, skala_sumber_tuntutan()) + 1), 'Tuntutan ' . $vT, null, 1); }
 foreach($db->query("select sumber, kode, nama, jenis, aktif from kriteria where sumber in ('prospek','gaji','biaya')")->fetchAll() as $r){
 	$lab[$r['sumber']] = array($r['kode'], $r['nama'], $r['jenis'], (int)$r['aktif']);
 }
@@ -23,7 +26,7 @@ if(is_post()){
 		redirect('skala.php');
 	} else {
 		$in = (isset($_POST['t']) && is_array($_POST['t'])) ? $_POST['t'] : array();
-		foreach(skala_sumber() as $s){
+		foreach(skala_semua_sumber() as $s){
 			foreach(range(0, 5) as $n){
 				$v = (isset($in[$s]) && is_array($in[$s]) && isset($in[$s][$n])) ? trim((string)$in[$s][$n]) : '';
 				$teks[$s][$n] = $v;
@@ -32,7 +35,7 @@ if(is_post()){
 			}
 		}
 		if($err === ''){
-			foreach(skala_sumber() as $s){ foreach(range(0, 5) as $n){ skala_simpan($db, $s, $n, $teks[$s][$n]); } }
+			foreach(skala_semua_sumber() as $s){ foreach(range(0, 5) as $n){ skala_simpan($db, $s, $n, $teks[$s][$n]); } }
 			flash('Patokan skala tersimpan. Teks ini tampil di form program dan halaman Metode.');
 			redirect('skala.php');
 		}
@@ -41,9 +44,11 @@ if(is_post()){
 
 // sebaran nilai program saat ini (nama kolom dari daftar tetap, aman)
 $sebaran = array();
-foreach(skala_sumber() as $s){
+foreach(skala_semua_sumber() as $s){
 	$sebaran[$s] = array(1 => 0, 2 => 0, 3 => 0, 4 => 0, 5 => 0);
-	foreach($db->query("select $s as n, count(*) as c from program group by $s")->fetchAll() as $r){ $sebaran[$s][(int)$r['n']] = (int)$r['c']; }
+	// nama tabel dan kolom berasal dari daftar tetap (aman)
+	if(strpos($s, 'tuntutan_') === 0){ $tbl = 'program_tuntutan'; $col = substr($s, 9); } else { $tbl = 'program'; $col = $s; }
+	try { foreach($db->query("select $col as n, count(*) as c from $tbl group by $col")->fetchAll() as $r){ $sebaran[$s][(int)$r['n']] = (int)$r['c']; } } catch(Exception $e){}
 }
 $judul = 'Patokan Skala'; $nav = 'skala';
 include 'partials/header.php';
@@ -56,12 +61,13 @@ include 'partials/header.php';
 
 <form method="post" id="skForm">
 	<?php echo csrf_field() ?>
-	<?php foreach(skala_sumber() as $s){ $l = $lab[$s]; ?>
+	<?php foreach(skala_semua_sumber() as $s){ $l = $lab[$s]; ?>
+	<?php if($s === 'tuntutan_hitungan'){ ?><h2 class="sec" id="tuntutan">Tuntutan belajar program</h2><p class="muted" style="margin:-6px 0 14px">Patokan untuk mengisi seberapa besar tiap program menuntut hitungan, hafalan, praktik, dan kreativitas (menu Data &gt; Tuntutan Belajar).</p><?php } ?>
 	<section class="card sk-card">
 		<div class="sk-head">
 			<span class="k-code"><?php echo h($l[0]) ?></span>
-			<div><h2><?php echo h($l[1]) ?> <span class="badge <?php echo $l[2] === 'cost' ? 'b-mid' : 'b-top' ?>"><?php echo h($l[2]) ?></span><?php if(!$l[3]){ ?> <span class="badge b-none" title="Kriteria ini sedang nonaktif, jadi tidak dipakai dalam perhitungan">nonaktif</span><?php } ?></h2>
-				<span class="muted"><?php echo $l[2] === 'cost' ? 'Makin rendah skor makin baik.' : 'Makin tinggi skor makin baik.' ?><?php echo isset($ska['diperbarui'][$s]) ? ' Terakhir diperbarui ' . h(date('d M Y, H:i', strtotime($ska['diperbarui'][$s]))) . '.' : '' ?></span></div>
+			<div><h2><?php echo h($l[1]) ?> <?php if($l[2] !== null){ ?><span class="badge <?php echo $l[2] === 'cost' ? 'b-mid' : 'b-top' ?>"><?php echo h($l[2]) ?></span><?php } ?><?php if(!$l[3]){ ?> <span class="badge b-none" title="Kriteria ini sedang nonaktif, jadi tidak dipakai dalam perhitungan">nonaktif</span><?php } ?></h2>
+				<span class="muted"><?php echo $l[2] === null ? '1 = rendah, 5 = sangat tinggi.' : ($l[2] === 'cost' ? 'Makin rendah skor makin baik.' : 'Makin tinggi skor makin baik.') ?><?php echo isset($ska['diperbarui'][$s]) ? ' Terakhir diperbarui ' . h(date('d M Y, H:i', strtotime($ska['diperbarui'][$s]))) . '.' : '' ?></span></div>
 		</div>
 		<div class="fld"><label class="l" for="t_<?php echo $s ?>_0">Yang diukur</label>
 			<textarea id="t_<?php echo $s ?>_0" name="t[<?php echo $s ?>][0]" rows="2" maxlength="255" required><?php echo h($teks[$s][0]) ?></textarea></div>

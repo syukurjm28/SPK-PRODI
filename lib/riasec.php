@@ -184,9 +184,9 @@ function alur_status($db, $uid){
 	$siap = ($st['profil'] && $st['ahp']);
 	// Tiga langkah. Tes minat (RIASEC) bagian dari Profil: wajib bila kriteria 'bakat' aktif, selain itu opsional.
 	$l = array(
-		array('key' => 'profil', 'nama' => 'Profil', 'sub' => 'Nilai, minat, kampus', 'href' => ($st['data_diri'] && !$st['riasec']) ? 'riasec.php' : 'profil.php',
+		array('key' => 'profil', 'nama' => 'Profil', 'sub' => 'Nilai, minat, kampus', 'href' => ($st['data_diri'] && $st['tes_berikut']) ? $st['tes_berikut'] : 'profil.php',
 			'done' => $st['profil'], 'kunci' => false,
-			'info' => $st['riasec_wajib'] ? 'Isi nilai rapor, minat bidang studi, dan preferensi kampus, lalu ikuti tes minat RIASEC (sekitar 3 menit).' : 'Isi nilai rapor, minat bidang studi, dan preferensi kampus. Tes minat RIASEC bersifat opsional.'),
+			'info' => ($st['riasec_wajib'] || $st['belajar_wajib']) ? 'Isi nilai rapor, minat bidang studi, dan preferensi kampus, lalu ikuti ' . implode(' dan ', array_merge($st['riasec_wajib'] ? array('tes minat RIASEC') : array(), $st['belajar_wajib'] ? array('tes kemampuan belajar') : array())) . ' (masing-masing sekitar 3 menit).' : 'Isi nilai rapor, minat bidang studi, dan preferensi kampus. Tes minat RIASEC bersifat opsional.'),
 		array('key' => 'ahp', 'nama' => 'Prioritas', 'sub' => 'Pilih yang terpenting', 'href' => 'ahp.php',
 			'done' => $st['ahp'], 'kunci' => false,
 			'info' => 'Pilih gaya cepat atau geser slider untuk menentukan seberapa penting biaya, prospek, lokasi, dan kriteria lain bagimu.'),

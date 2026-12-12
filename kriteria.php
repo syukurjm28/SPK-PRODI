@@ -9,8 +9,9 @@ $SUMBER = array(
 	'biaya' => 'Biaya kuliah (skala 1-5)', 'persaingan' => 'Persaingan masuk (peminat per kursi SNBT)',
 	'akreditasi' => 'Akreditasi prodi (Unggul/A, Baik Sekali/B, Baik/C)', 'kustom' => 'Kustom (nilai diisi manual per prodi)',
 	'bakat' => 'Kecocokan tipe minat RIASEC siswa dengan program (tes minat)',
+	'tuntutan' => 'Kesesuaian kemampuan belajar siswa dengan tuntutan program (tes kemampuan belajar)',
 );
-$KHUSUS = array('minat', 'akademik', 'lokasi', 'bakat');   // dihitung dari isian siswa: tidak dapat dihapus
+$KHUSUS = array('minat', 'akademik', 'lokasi', 'bakat', 'tuntutan');   // dihitung dari isian siswa: tidak dapat dihapus
 $jAktif = (int)$db->query("select count(*) from kriteria where aktif=1")->fetchColumn();
 $CATATAN = 'Perubahan himpunan kriteria aktif membuat siswa perlu menyimpan ulang perbandingan AHP (pasangan baru terisi "sama penting").';
 
@@ -115,12 +116,17 @@ if($aksi === 'form'){
 	include 'partials/footer.php'; exit;
 }
 
-// ---- paket Passion & Bakat ----
+// ---- paket kriteria ----
 if(is_post() && isset($_POST['paket'])){
 	csrf_check();
-	$hasil = kriteria_paket_bakat($db);
-	if($hasil === true){ flash('Paket Passion & Bakat diterapkan. Siswa perlu menyimpan ulang Prioritas dan mengikuti tes minat RIASEC; analisis lama tetap tersimpan.'); }
-	else { flash($hasil, 'err'); }
+	if($_POST['paket'] === 'tuntutan'){
+		$hasil = kriteria_paket_tuntutan($db);
+		$ok = 'Kriteria Kesesuaian Tuntutan Belajar diaktifkan. Siswa perlu mengikuti tes kemampuan belajar dan menyimpan ulang Prioritas; analisis lama tetap tersimpan. Tinjau nilai tuntutan tiap program di menu Data > Tuntutan Belajar.';
+	} else {
+		$hasil = kriteria_paket_bakat($db);
+		$ok = 'Paket Passion & Bakat diterapkan. Siswa perlu mengikuti tes minat RIASEC dan menyimpan ulang Prioritas; analisis lama tetap tersimpan.';
+	}
+	if($hasil === true){ flash($ok); } else { flash($hasil, 'err'); }
 	redirect('kriteria.php');
 }
 
@@ -138,6 +144,13 @@ include 'partials/header.php';
 	<?php if(!$paketSelesai){ ?>
 	<form method="post"><?php echo csrf_field() ?><button class="btn btn-p" name="paket" value="bakat" data-confirm="Terapkan paket? Persaingan Masuk dan Potensi Penghasilan dinonaktifkan, Kecocokan Tipe Minat diaktifkan. Siswa harus menyimpan ulang Prioritas dan mengikuti tes minat.">Terapkan paket</button></form>
 	<?php } else { ?><span class="badge b-top">Sudah diterapkan</span><?php } ?>
+</div>
+<div class="card paket">
+	<div><b>Kesesuaian Tuntutan Belajar</b>
+		<p class="muted">Menambah kriteria yang membandingkan kemampuan belajar siswa (hitungan, hafalan, praktik, kreativitas; dari tes 16 pernyataan) dengan tuntutan tiap program, agar peringkat lebih dekat ke kemampuan. Nilai tuntutan program diisi di menu Data &gt; Tuntutan Belajar dan perlu Anda tinjau.</p></div>
+	<?php if(!$ps['tuntutan']){ ?>
+	<form method="post"><?php echo csrf_field() ?><button class="btn btn-p" name="paket" value="tuntutan" data-confirm="Aktifkan kriteria Kesesuaian Tuntutan Belajar? Siswa harus mengikuti tes kemampuan belajar dan menyimpan ulang Prioritas.">Aktifkan kriteria</button></form>
+	<?php } else { ?><span class="badge b-top">Aktif</span><?php } ?>
 </div>
 <div class="alert al-y"><?php echo h($CATATAN) ?></div>
 <div class="tcard"><div class="tw"><table class="t">

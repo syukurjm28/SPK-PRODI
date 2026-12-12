@@ -4,6 +4,9 @@
 // Baris dengan nilai 0 berisi "yang diukur" (definisi/acuan); nilai 1-5 berisi arti tiap skor.
 // Patokan ini hanya panduan untuk mengisi nilai program/prodi: mengubah teksnya TIDAK mengubah nilai yang sudah tersimpan.
 function skala_sumber(){ return array('prospek', 'gaji', 'biaya'); }
+// Patokan tuntutan program (Tuntutan Belajar): seberapa besar program menuntut tiap dimensi, 1 = rendah sampai 5 = sangat tinggi
+function skala_sumber_tuntutan(){ return array('tuntutan_hitungan', 'tuntutan_hafalan', 'tuntutan_praktik', 'tuntutan_kreativitas'); }
+function skala_semua_sumber(){ return array_merge(skala_sumber(), skala_sumber_tuntutan()); }
 
 function skala_bawaan(){
 	return array(
@@ -28,6 +31,34 @@ function skala_bawaan(){
 			3 => 'Sedang; sains terapan, teknik, bisnis, dan kesehatan.',
 			2 => 'Murah; program sosial, pendidikan, bahasa, dan sains murni tanpa praktik berat.',
 			1 => 'Sangat murah.'),
+		'tuntutan_hitungan' => array(
+			0 => 'Seberapa besar kuliah di program ini menuntut berhitung, rumus, logika, dan analisis data.',
+			5 => 'Sangat tinggi; hampir semua mata kuliah inti berbasis matematika atau perhitungan (misalnya teknik, statistika).',
+			4 => 'Tinggi; banyak mata kuliah inti membutuhkan hitungan.',
+			3 => 'Sedang; hitungan ada pada sebagian mata kuliah (misalnya ekonomi, kesehatan masyarakat).',
+			2 => 'Rendah; hitungan hanya sebagai pendukung.',
+			1 => 'Sangat rendah; hampir tidak ada hitungan.'),
+		'tuntutan_hafalan' => array(
+			0 => 'Seberapa besar program menuntut menghafal istilah, pasal, atau konsep dan memahami teori dalam jumlah banyak.',
+			5 => 'Sangat tinggi; materi sangat banyak dan harus dihafal (misalnya kedokteran, hukum, farmasi).',
+			4 => 'Tinggi; banyak teori dan istilah.',
+			3 => 'Sedang; teori dan pemahaman konsep seimbang.',
+			2 => 'Rendah; lebih banyak memahami konsep daripada menghafal.',
+			1 => 'Sangat rendah; hampir tidak ada hafalan.'),
+		'tuntutan_praktik' => array(
+			0 => 'Seberapa besar porsi kerja langsung di laboratorium, bengkel, studio, lapangan, atau klinik.',
+			5 => 'Sangat tinggi; sebagian besar waktu berupa praktik (misalnya kedokteran, DKV, arsitektur, teknik mesin).',
+			4 => 'Tinggi; praktik rutin setiap semester.',
+			3 => 'Sedang; praktik pada beberapa mata kuliah.',
+			2 => 'Rendah; praktik hanya sebagian kecil.',
+			1 => 'Sangat rendah; hampir seluruhnya teori.'),
+		'tuntutan_kreativitas' => array(
+			0 => 'Seberapa besar program menuntut ide baru, karya, atau solusi yang tidak punya jawaban tunggal.',
+			5 => 'Sangat tinggi; karya orisinal menjadi inti penilaian (misalnya DKV, arsitektur).',
+			4 => 'Tinggi; sering diminta merancang atau mengembangkan sendiri.',
+			3 => 'Sedang; campuran prosedur baku dan gagasan sendiri.',
+			2 => 'Rendah; kebanyakan mengikuti prosedur baku.',
+			1 => 'Sangat rendah; prosedur dan jawaban serba baku.'),
 	);
 }
 
@@ -39,7 +70,8 @@ function skala_siap($db){
 	if($siap !== null){ return $siap; }
 	try {
 		$db->exec("create table if not exists skala_kriteria (sumber varchar(20) not null, nilai tinyint not null, keterangan varchar(255) not null, diperbarui timestamp not null default current_timestamp on update current_timestamp, primary key (sumber, nilai)) engine=InnoDB default charset=utf8mb4");
-		if((int)$db->query("select count(*) from skala_kriteria")->fetchColumn() < 18){ skala_isi_bawaan($db); }
+		$total = 0; foreach(skala_bawaan() as $baris){ $total += count($baris); }
+		if((int)$db->query("select count(*) from skala_kriteria")->fetchColumn() < $total){ skala_isi_bawaan($db); }
 		$siap = true;
 	} catch(Exception $e){ $siap = false; }
 	return $siap;

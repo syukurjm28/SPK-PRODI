@@ -51,7 +51,7 @@ if(is_post()){
 		simpan_filter($db, $uid, isset($_POST['f_jenis']) ? $_POST['f_jenis'] : '', isset($_POST['f_prov']) ? $_POST['f_prov'] : array());
 		flash('Profil tersimpan.');
 		$st = status_siswa($db, $uid);
-		if(!$st['riasec']){ redirect('riasec.php'); }   // tes minat wajib selama kriteria Kecocokan Tipe Minat aktif
+		if($st['tes_berikut']){ redirect($st['tes_berikut']); }   // tes wajib (minat RIASEC / kemampuan belajar) selama kriterianya aktif
 		redirect($st['ahp'] ? 'hasil.php' : 'ahp.php');
 	}
 }
@@ -64,11 +64,14 @@ include 'partials/header.php';
 <div class="ph"><div><h1>Profil</h1><p>Satu halaman, sekitar 4 menit: nilai rapor, minat bidang, dan preferensi kampus. Dipakai untuk kriteria kesesuaian akademik, minat, dan lokasi.</p></div></div>
 <?php $langkah_aktif = 'profil'; include 'partials/langkah.php'; ?>
 <?php if($err != ''){ ?><div class="alert al-r"><?php echo h($err) ?></div><?php } ?>
-<?php $wajibRiasec = status_siswa($db, $uid); $wajibRiasec = $wajibRiasec['riasec_wajib']; ?>
+<?php $stP = status_siswa($db, $uid); $wajibRiasec = $stP['riasec_wajib']; ?>
 <?php if(!$rs && $wajibRiasec){ ?>
 <div class="al-next"><div><b>Tes minat RIASEC (wajib, sekitar 3 menit)</b><br><span>Hasilnya dipakai sebagai kriteria Kecocokan Tipe Minat dalam peringkat prodi. Setelah profil ini disimpan, kamu akan langsung diarahkan ke tes.</span></div><div><a class="btn btn-s" href="riasec.php">Ikuti tes sekarang</a></div></div>
 <?php } else if(!$rs){ ?>
 <div class="al-next"><div><b>Tes minat RIASEC (opsional, 3 menit)</b><br><span>Memberi petunjuk keselarasan tiap bidang di bawah dan kartu realita di halaman Hasil. Simpan profilmu dulu bila sudah mengisi, lalu kembali ke sini.</span></div><div><a class="btn btn-s" href="riasec.php">Ikuti tes</a></div></div>
+<?php } ?>
+<?php if($stP['belajar_wajib'] && !$stP['belajar']){ ?>
+<div class="al-next"><div><b>Tes kemampuan belajar (wajib, sekitar 3 menit)</b><br><span>Hasilnya dipakai sebagai kriteria Kesesuaian Tuntutan Belajar: kemampuanmu dibandingkan dengan tuntutan tiap program (hitungan, hafalan, praktik, kreativitas).</span></div><div><a class="btn btn-s" href="belajar.php">Ikuti tes</a></div></div>
 <?php } ?>
 <form method="post">
 	<?php echo csrf_field() ?>

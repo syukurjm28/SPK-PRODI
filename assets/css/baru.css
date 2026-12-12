@@ -328,3 +328,7 @@ td.tgl{white-space:nowrap}
 /* ---------- Paket kriteria ---------- */
 .paket{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:16px;flex-wrap:wrap}
 .paket p{margin:4px 0 0;max-width:68ch;line-height:1.55}
+
+/* ---------- Tuntutan belajar ---------- */
+.tt select{width:62px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;text-align:center}
+.tt th.c,.tt td.c{text-align:center}

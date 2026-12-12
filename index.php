@@ -1,7 +1,7 @@
 <?php
 require 'config.php';
 if(user()){ redirect(home_url()); }
-try { $bakatAktif = (bool)$db->query("select count(*) from kriteria where sumber='bakat' and aktif=1")->fetchColumn(); } catch(Exception $e){ $bakatAktif = false; }
+try { $bakatAktif = (bool)$db->query("select count(*) from kriteria where sumber='bakat' and aktif=1")->fetchColumn(); $tuntAktif = (bool)$db->query("select count(*) from kriteria where sumber='tuntutan' and aktif=1")->fetchColumn(); } catch(Exception $e){ $bakatAktif = false; $tuntAktif = false; }
 $judul = 'Pilih Prodi dengan Data'; $nav = 'home';
 include 'partials/header.php';
 ?>
@@ -22,7 +22,7 @@ include 'partials/header.php';
 
 <h2 class="sec">Tiga langkah menuju rekomendasi</h2>
 <div class="grid g3 steps">
-	<div class="card st"><h3>Isi profilmu</h3><p class="muted">Nilai rapor, minat pada tiap bidang studi, dan preferensi kampus. <?php echo $bakatAktif ? 'Tes minat RIASEC (sekitar 3 menit) ikut menentukan peringkat lewat kriteria Kecocokan Tipe Minat.' : 'Tes minat RIASEC bersifat opsional dan hanya memberi petunjuk tambahan.' ?></p></div>
+	<div class="card st"><h3>Isi profilmu</h3><p class="muted">Nilai rapor, minat pada tiap bidang studi, dan preferensi kampus. <?php echo ($bakatAktif && $tuntAktif) ? 'Tes minat RIASEC dan tes kemampuan belajar (masing-masing sekitar 3 menit) ikut menentukan peringkat.' : ($tuntAktif ? 'Tes kemampuan belajar (sekitar 3 menit) ikut menentukan peringkat lewat kriteria Kesesuaian Tuntutan Belajar.' : ($bakatAktif ? 'Tes minat RIASEC (sekitar 3 menit) ikut menentukan peringkat lewat kriteria Kecocokan Tipe Minat.' : 'Tes minat RIASEC bersifat opsional dan hanya memberi petunjuk tambahan.')) ?></p></div>
 	<div class="card st"><h3>Tentukan prioritas</h3><p class="muted">Pilih gaya cepat atau geser slider untuk tiap kriteria. AHP mengubahnya menjadi bobot, dan mode Lanjutan tersedia bagi yang ingin membandingkan dua per dua.</p></div>
 	<div class="card st"><h3>Lihat hasilnya</h3><p class="muted">TOPSIS meranking prodi sesuai bobotmu, lengkap dengan risiko, realita kuliah, jalur karier, dan rincian perhitungan.</p></div>
 </div>

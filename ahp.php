@@ -38,7 +38,7 @@ if(is_post()){
 		$ins->execute(array($uid, $kr[$p[0]]['id'], $kr[$p[1]]['id'], $v));
 	}
 	$st = status_siswa($db, $uid);
-	if(!$st['profil']){ flash('Prioritas tersimpan. Lengkapi Profil' . ($st['data_diri'] ? ' (tes minat RIASEC)' : '') . ' agar hasil bisa dihitung.', 'warn'); redirect($st['data_diri'] ? 'riasec.php' : 'profil.php'); }
+	if(!$st['profil']){ flash('Prioritas tersimpan. Lengkapi Profil' . ($st['data_diri'] ? ' (tes yang diwajibkan)' : '') . ' agar hasil bisa dihitung.', 'warn'); redirect(($st['data_diri'] && $st['tes_berikut']) ? $st['tes_berikut'] : 'profil.php'); }
 	$id = jalankan_analisis($db, $uid);
 	if(is_int($id)){ flash('Analisis selesai. Berikut rekomendasi prodi untukmu.'); redirect('hasil.php?id=' . $id); }
 	flash($id, 'err'); redirect('dashboard.php');

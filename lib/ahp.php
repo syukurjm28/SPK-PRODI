@@ -95,13 +95,14 @@ function ahp_skala_dari_bobot($wi, $wj){
 // Gaya cepat: bobot 1-9 menurut jenis sumber kriteria (kriteria kustom atau yang tidak disebut = 5).
 // Angka-angkanya pilihan perancang (bukan standar baku); ubah di sini bila perlu.
 function ahp_preset_daftar(){
-	// 'bakat' = Kecocokan Tipe Minat (RIASEC). Kunci gaji/persaingan dipertahankan untuk bila kriteria itu diaktifkan kembali.
+	// 'bakat' = Kecocokan Tipe Minat (RIASEC); 'tuntutan' = Kesesuaian Tuntutan Belajar.
+	// Kunci gaji/persaingan dipertahankan untuk bila kriteria itu diaktifkan kembali.
 	return array(
 		'seimbang'  => array('nama' => 'Seimbang', 'ket' => 'Semua kriteria dianggap sama penting.', 'w' => array()),
-		'passion'   => array('nama' => 'Passion & bakat', 'ket' => 'Mengutamakan minat bidang dan kecocokan tipe minat (RIASEC), lalu kemampuan akademik.', 'w' => array('minat' => 9, 'bakat' => 9, 'akademik' => 7, 'prospek' => 4, 'akreditasi' => 4, 'biaya' => 3, 'lokasi' => 3, 'gaji' => 3, 'persaingan' => 3)),
-		'karier'    => array('nama' => 'Karier', 'ket' => 'Mengutamakan prospek kerja, lalu minat dan kecocokan tipe minat.', 'w' => array('prospek' => 9, 'gaji' => 9, 'minat' => 6, 'bakat' => 6, 'akademik' => 4, 'akreditasi' => 5, 'biaya' => 3, 'persaingan' => 3, 'lokasi' => 2)),
-		'hemat'     => array('nama' => 'Hemat biaya', 'ket' => 'Mengutamakan biaya kuliah yang rendah, lalu lokasi.', 'w' => array('biaya' => 9, 'lokasi' => 6, 'persaingan' => 5, 'akreditasi' => 5, 'minat' => 5, 'bakat' => 4, 'akademik' => 4, 'prospek' => 4, 'gaji' => 3)),
-		'dekat'     => array('nama' => 'Dekat rumah', 'ket' => 'Mengutamakan lokasi dekat wilayah pilihanmu, lalu biaya.', 'w' => array('lokasi' => 9, 'biaya' => 6, 'minat' => 5, 'akademik' => 5, 'bakat' => 4, 'akreditasi' => 4, 'persaingan' => 4, 'prospek' => 4, 'gaji' => 3)),
-		'akademik'  => array('nama' => 'Nilai akademik', 'ket' => 'Mengutamakan kecocokan nilai rapor dan minat, lalu akreditasi.', 'w' => array('akademik' => 9, 'minat' => 7, 'akreditasi' => 6, 'bakat' => 5, 'persaingan' => 5, 'prospek' => 4, 'gaji' => 3, 'biaya' => 3, 'lokasi' => 3)),
+		'passion'   => array('nama' => 'Passion & bakat', 'ket' => 'Mengutamakan minat bidang dan kecocokan tipe minat (RIASEC), lalu kemampuan akademik dan tuntutan belajar.', 'w' => array('minat' => 9, 'bakat' => 9, 'akademik' => 7, 'tuntutan' => 6, 'prospek' => 4, 'akreditasi' => 4, 'biaya' => 3, 'lokasi' => 3, 'gaji' => 3, 'persaingan' => 3)),
+		'karier'    => array('nama' => 'Karier', 'ket' => 'Mengutamakan prospek kerja, lalu minat dan kecocokan tipe minat.', 'w' => array('prospek' => 9, 'gaji' => 9, 'minat' => 6, 'bakat' => 6, 'akademik' => 4, 'tuntutan' => 4, 'akreditasi' => 5, 'biaya' => 3, 'persaingan' => 3, 'lokasi' => 2)),
+		'hemat'     => array('nama' => 'Hemat biaya', 'ket' => 'Mengutamakan biaya kuliah yang rendah, lalu lokasi.', 'w' => array('biaya' => 9, 'lokasi' => 6, 'persaingan' => 5, 'akreditasi' => 5, 'minat' => 5, 'bakat' => 4, 'akademik' => 4, 'tuntutan' => 3, 'prospek' => 4, 'gaji' => 3)),
+		'dekat'     => array('nama' => 'Dekat rumah', 'ket' => 'Mengutamakan lokasi dekat wilayah pilihanmu, lalu biaya.', 'w' => array('lokasi' => 9, 'biaya' => 6, 'minat' => 5, 'akademik' => 5, 'bakat' => 4, 'tuntutan' => 3, 'akreditasi' => 4, 'persaingan' => 4, 'prospek' => 4, 'gaji' => 3)),
+		'akademik'  => array('nama' => 'Nilai akademik', 'ket' => 'Mengutamakan kecocokan nilai rapor dan minat, lalu akreditasi.', 'w' => array('akademik' => 9, 'minat' => 7, 'akreditasi' => 6, 'bakat' => 5, 'tuntutan' => 6, 'persaingan' => 5, 'prospek' => 4, 'gaji' => 3, 'biaya' => 3, 'lokasi' => 3)),
 	);
 }
