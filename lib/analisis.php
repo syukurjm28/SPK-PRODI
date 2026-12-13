@@ -330,6 +330,7 @@ function jalankan_analisis($db, $uid){
 	$kr = kriteria_list($db);
 	$n = count($kr);
 	if($n < MIN_KRITERIA){ return 'Kriteria aktif kurang dari ' . MIN_KRITERIA . '. Hubungi admin.'; }
+	if($n > MAKS_KRITERIA){ return 'Kriteria aktif (' . $n . ') melebihi batas ' . MAKS_KRITERIA . '. Hubungi admin agar kriteria yang tidak dipakai dinonaktifkan.'; }
 	$st = status_siswa($db, $uid);
 	if(!$st['profil']){ return 'Lengkapi dulu nilai rapor, minat, dan tes yang diwajibkan di menu Profil.'; }
 	if(!$st['ahp']){ return 'Lengkapi dulu perbandingan prioritas (AHP). Kriteria mungkin baru diubah admin.'; }

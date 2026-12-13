@@ -60,9 +60,14 @@ ALTER TABLE kriteria MODIFY sumber
   NOT NULL DEFAULT 'kustom';
 
 -- kriteria baru (hanya bila belum ada). Batas kriteria aktif adalah 8: nonaktifkan satu kriteria lebih dulu bila sudah penuh.
+SET @n := (SELECT COALESCE(MAX(CAST(SUBSTRING(kode, 2) AS UNSIGNED)), 0) + 1 FROM kriteria);
+SET @ada := (SELECT COUNT(*) FROM kriteria WHERE sumber = 'tuntutan');
 INSERT INTO kriteria (kode, nama, jenis, sumber, keterangan, aktif)
-SELECT CONCAT('C', COALESCE(MAX(CAST(SUBSTRING(kode, 2) AS UNSIGNED)), 0) + 1),
-       'Kesesuaian Tuntutan Belajar', 'benefit', 'tuntutan',
+SELECT CONCAT('C', @n), 'Kesesuaian Tuntutan Belajar', 'benefit', 'tuntutan',
        'Kesesuaian kemampuan belajarmu (hitungan, hafalan, praktik, kreativitas; dari tes) dengan tuntutan program (skala 1-5).', 1
-FROM kriteria
-WHERE NOT EXISTS (SELECT 1 FROM (SELECT id FROM kriteria WHERE sumber = 'tuntutan') x);
+FROM DUAL
+WHERE @ada = 0;
+-- Aman dijalankan berulang: bila kriteria sudah ada, tidak ada baris baru yang ditambahkan.
+
+-- Cek hasil (kriteria aktif sebaiknya tidak lebih dari 8):
+-- SELECT id, kode, nama, sumber, aktif FROM kriteria ORDER BY id;

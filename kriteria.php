@@ -23,7 +23,8 @@ if(is_post() && (isset($_POST['hapus']) || isset($_POST['toggle']))){
 	$k = $q->fetch();
 	if(!$k){ flash('Kriteria tidak ditemukan.', 'err'); redirect('kriteria.php'); }
 	if(isset($_POST['hapus'])){
-		if(in_array($k['sumber'], $KHUSUS)){ flash('Kriteria ' . $k['nama'] . ' tidak dapat dihapus, hanya dapat dinonaktifkan.', 'err'); }
+		$dobelQ = $db->prepare("select count(*) from kriteria where sumber=?"); $dobelQ->execute(array($k['sumber']));
+		if(in_array($k['sumber'], $KHUSUS) && (int)$dobelQ->fetchColumn() < 2){ flash('Kriteria ' . $k['nama'] . ' tidak dapat dihapus, hanya dapat dinonaktifkan.', 'err'); }
 		else if($k['aktif'] && $jAktif <= MIN_KRITERIA){ flash('Minimal ' . MIN_KRITERIA . ' kriteria harus aktif.', 'err'); }
 		else { $db->prepare("delete from kriteria where id=?")->execute(array($id)); flash('Kriteria dihapus. ' . $CATATAN, 'warn'); }
 	} else {
@@ -137,6 +138,17 @@ include 'partials/header.php';
 ?>
 <div class="ph"><div><h1>Kriteria Penilaian</h1><p>Atur kriteria yang dipakai dalam AHP dan TOPSIS. Aktif: <?php echo $jAktif ?> dari maksimal <?php echo MAKS_KRITERIA ?>.</p></div>
 	<div class="act"><a class="btn btn-p" href="kriteria.php?aksi=form"><?php echo ico('plus') ?>Tambah Kriteria</a></div></div>
+<?php
+$nAktif = 0; $jmlSumber = array();
+foreach($rows as $rr){ if($rr['aktif']){ $nAktif++; } $jmlSumber[$rr['sumber']] = (isset($jmlSumber[$rr['sumber']]) ? $jmlSumber[$rr['sumber']] : 0) + 1; }
+$dobel = array();
+foreach($jmlSumber as $sm => $c){ if($c > 1 && $sm !== 'kustom'){ $dobel[] = isset($SUMBER[$sm]) ? $sm : $sm; } }
+if($nAktif > MAKS_KRITERIA){ ?>
+<div class="alert al-r"><b>Kriteria aktif <?php echo $nAktif ?>, melebihi batas <?php echo MAKS_KRITERIA ?>.</b> Analisis siswa tidak bisa dihitung sampai jumlahnya paling banyak <?php echo MAKS_KRITERIA ?>. Nonaktifkan kriteria yang tidak dipakai (misalnya Persaingan Masuk dan Potensi Penghasilan) atau hapus yang terduplikasi, lalu minta siswa menyimpan ulang Prioritas.</div>
+<?php } ?>
+<?php if(count($dobel)){ ?>
+<div class="alert al-y">Ada lebih dari satu kriteria dengan sumber yang sama (<?php echo h(implode(', ', $dobel)) ?>), kemungkinan akibat menjalankan SQL migrasi lebih dari sekali. Hapus yang kembar lewat tombol hapus pada baris kriteria.</div>
+<?php } ?>
 <?php $ps = kriteria_paket_status($db); $paketSelesai = ($ps['bakat'] && !$ps['persaingan'] && !$ps['gaji']); ?>
 <div class="card paket">
 	<div><b>Paket Passion &amp; Bakat</b>
@@ -166,7 +178,7 @@ include 'partials/header.php';
 		<td class="r"><span class="acts">
 			<form method="post" style="display:inline"><?php echo csrf_field() ?><button class="btn btn-s" name="toggle" value="<?php echo (int)$k['id'] ?>"><?php echo $k['aktif'] ? 'Nonaktifkan' : 'Aktifkan' ?></button></form>
 			<a class="btn btn-s btn-w" href="kriteria.php?aksi=form&id=<?php echo (int)$k['id'] ?>" title="Edit"><?php echo ico('edit') ?></a>
-			<?php if(!in_array($k['sumber'], $KHUSUS)){ ?>
+			<?php if(!in_array($k['sumber'], $KHUSUS) || $jmlSumber[$k['sumber']] > 1){ ?>
 			<form method="post" style="display:inline"><?php echo csrf_field() ?><button class="btn btn-s btn-r" name="hapus" value="<?php echo (int)$k['id'] ?>" title="Hapus" data-confirm="Hapus kriteria ini beserta nilai kustom dan perbandingan AHP terkait?"><?php echo ico('trash') ?></button></form>
 			<?php } ?>
 		</span></td>
