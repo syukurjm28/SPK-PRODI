@@ -55,7 +55,7 @@ $st->execute($par);
 $rows = $st->fetchAll();
 $pts = $db->query("select id, singkatan from perguruan_tinggi order by singkatan")->fetchAll();
 
-$judul = 'Verifikasi PDDikti'; $nav = 'prodi';
+$judul = 'Verifikasi PDDikti'; $nav = 'verifikasi';
 include 'partials/header.php';
 ?>
 <div class="ph"><div><h1>Verifikasi dengan PDDikti</h1><p>Cocokkan data prodi dengan PDDikti, perbarui akreditasi bila berbeda, lalu tandai sudah diverifikasi.</p></div>

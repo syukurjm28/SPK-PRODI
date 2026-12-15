@@ -155,7 +155,7 @@ function realita_kartu($nama, $r, $rs, $rank){
 	echo '<div class="muted rl-n">Panduan umum, bukan data resmi. Cocokkan dengan kurikulum kampus yang kamu tuju.</div></div>';
 }
 
-// Keselarasan RIASEC per rumpun (untuk petunjuk di halaman Data Diri).
+// Keselarasan RIASEC per rumpun (untuk petunjuk di halaman Profil).
 // Menurut program terbaik di rumpun itu, karena satu rumpun bisa berisi program dengan kode berbeda jauh.
 // Mengembalikan id_rumpun => array(level 0/1/2, best 0..1, selaras => nama program, terdekat => nama, total => jumlah program).
 function riasec_per_rumpun($db, $rs){
@@ -175,7 +175,7 @@ function riasec_per_rumpun($db, $rs){
 	return $out;
 }
 
-// ---- Alur pengisian siswa: Tes Minat -> Data Diri -> Prioritas (AHP) -> Hasil ----
+// ---- Alur pengisian siswa: Profil (nilai, minat, kampus, dan tes yang diwajibkan) -> Prioritas (AHP) -> Hasil ----
 // Tes Minat wajib selama kriteria 'bakat' aktif (lihat status_siswa); bila tidak aktif, tes hanya disarankan.
 function alur_status($db, $uid){
 	$st = status_siswa($db, $uid);

@@ -1,9 +1,9 @@
 <?php
 require_once __DIR__ . '/riasec.php';
 // Cocok Bakat: membandingkan profil RIASEC siswa (tabel siswa_riasec) dengan kode RIASEC tiap program
-// (program_realita.riasec). Kecocokan = cosine similarity antara vektor siswa dan vektor program,
-// dengan huruf pertama kode program berbobot 1, huruf kedua 0,75, dan huruf ketiga 0,5.
-// Informasi tambahan: TIDAK memengaruhi nilai V TOPSIS maupun bobot AHP.
+// (program_realita.riasec). Kecocokan memakai riasec_kecocokan() di lib/riasec.php (kongruensi heksagon Holland, bobot posisi 3-2-1),
+// rumus yang sama dengan kriteria Kecocokan Tipe Minat. Vektor di bawah (huruf pertama 1, kedua 0,75, ketiga 0,5) hanya untuk diagram radar.
+// Halaman Cocok Bakat sendiri informasi tambahan; nilai V hanya terpengaruh bila kriteria Kecocokan Tipe Minat (sumber 'bakat') aktif.
 
 function bakat_dimensi(){
 	return array('R' => 'Realistis', 'I' => 'Investigatif', 'A' => 'Artistik', 'S' => 'Sosial', 'E' => 'Enterprising', 'C' => 'Konvensional');

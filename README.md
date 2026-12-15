@@ -4,19 +4,26 @@ Sistem pendukung keputusan untuk siswa kelas 12 SMA memilih program studi **di p
 **AHP** menentukan bobot kriteria berdasarkan prioritas tiap siswa, **TOPSIS** meranking prodi per kampus dengan bobot tersebut.
 
 ## Cara menjalankan (XAMPP)
-1. Salin folder `spk-prodi` ke `C:\xampp\htdocs\`.
+1. Salin folder proyek ke `C:\xampp\htdocs\` (nama folder bebas, misalnya `SPK-Prodi`).
 2. Jalankan **Apache** dan **MySQL**.
 3. phpMyAdmin > tab **Import** > pilih `database/spk_prodi.sql` > **Go**.
-   File ini membuat ulang database `spk_prodi` (data versi sebelumnya akan diganti).
-4. Buka `http://localhost/spk-prodi/`.
+   File ini membuat ulang database `spk_prodi` (data versi sebelumnya akan diganti). Isinya sudah memuat tabel Tes Minat (RIASEC), kartu realita, dan jalur karier, jadi **instal baru tidak perlu menjalankan `migrasi-*.sql` untuk fitur-fitur itu**.
+4. Buka `http://localhost/<nama-folder>/`.
+5. Opsional (disarankan): masuk sebagai admin > menu **Kriteria**, lalu terapkan **Paket Passion & Bakat** dan aktifkan **Kesesuaian Tuntutan Belajar**. Kriteria bawaan dump masih 8 kriteria lama (lihat tabel di bawah).
 
-**Sudah pernah meng-import versi sebelumnya dan ingin mempertahankan datanya?** Jangan import ulang. Jalankan berurutan di tab SQL phpMyAdmin:
-1. `database/migrasi-filter.sql` (kolom filter pada tabel `users`; lewati bila sudah pernah dijalankan)
+**Sudah pernah meng-import versi sebelumnya dan ingin mempertahankan datanya?** Jangan import ulang. Jalankan di tab SQL phpMyAdmin hanya yang belum pernah dijalankan, berurutan:
+1. `database/migrasi-filter.sql` (kolom filter pada tabel `users`)
 2. `database/tambah-pts-lldikti6.sql` (menambah data PTS, kolom akreditasi, kolom kota pilihan, dan mengaktifkan kriteria Akreditasi).
    Syaratnya belum ada kampus atau program tambahan yang Anda buat sendiri (id baru dimulai dari 11 untuk kampus dan 24 untuk program).
    Karena kriteria Akreditasi aktif, siswa perlu menyimpan ulang perbandingan AHP-nya.
 3. `database/migrasi-pddikti.sql` (kolom tanggal verifikasi PDDikti)
-4. `database/migrasi-riasec.sql` (tabel `siswa_riasec` dan `program_realita`; hanya struktur, isi konten realita per program diisi terpisah). **Instal baru dari `spk_prodi.sql` juga perlu menjalankan berkas ini.**
+4. `database/migrasi-riasec.sql` (tabel `siswa_riasec` dan `program_realita`; hanya struktur, isi konten realita per program diisi terpisah)
+5. `database/migrasi-karier.sql` (tabel jalur karier; lihat `PANDUAN-FITUR-KARIER.md`)
+6. `database/migrasi-pengguna.sql` (kolom `users.status` untuk Kelola Pengguna; juga dicoba otomatis oleh `pengguna.php`)
+7. `database/migrasi-kriteria-bakat.sql` dan `database/migrasi-tuntutan.sql` (kriteria Kecocokan Tipe Minat dan Kesesuaian Tuntutan Belajar; setara tombol di menu Kriteria, aman diulang)
+8. `database/migrasi-istilah-profil.sql` (menyamakan istilah "Profil" menjadi "Profil" pada keterangan kriteria)
+
+Tabel `percobaan` (pembatas login), `skala_kriteria` (patokan skala), `siswa_belajar`, dan `program_tuntutan` dibuat otomatis oleh aplikasi; berkas `migrasi-keamanan.sql`, `migrasi-skala.sql`, dan `migrasi-tuntutan.sql` hanya untuk bila pembuatan otomatis gagal.
 
 Jika user/password MySQL berbeda, ubah bagian atas `config.php`. Butuh PHP 7.0+ (cookie sesi SameSite aktif otomatis pada PHP 7.3+).
 
@@ -50,12 +57,12 @@ Bersumber dari berkas `Data_Akreditasi_Prodi_LLDIKTI_VI.xlsx` (1.892 baris, 210 
 - **UKT/biaya PTS tidak ada** pada berkas; biaya masih skala relatif per program.
 
 ## Fitur v2
-0. **Tes Minat (RIASEC) dan kartu Gambaran & Realita** - 24 butir menghasilkan kode tiga huruf (halaman `riasec.php`, logika di `lib/riasec.php`). Kode minat memberi petunjuk di Data Diri dan kartu realita di Hasil; **tidak memengaruhi nilai V**. Penunjuk langkah (Tes Minat > Data Diri > Prioritas > Hasil) ada di `partials/langkah.php`.
+0. **Tes Minat (RIASEC) dan kartu Gambaran & Realita** - 24 butir menghasilkan kode tiga huruf (halaman `riasec.php`, logika di `lib/riasec.php`). Kode minat memberi petunjuk di Profil dan kartu realita di Hasil. Selama kriteria *Kecocokan Tipe Minat* aktif, tes **wajib** dan kecocokannya ikut menentukan nilai V; bila kriteria itu nonaktif, tes hanya memberi petunjuk dan tidak memengaruhi nilai V. Penunjuk langkah (Profil > Prioritas > Hasil) ada di `partials/langkah.php`.
 1. **Ekspor hasil ke PDF** - tombol "Unduh PDF" pada halaman Hasil (siswa dan admin). PDF memuat tiga teratas, bobot AHP, 25 prodi teratas, matriks AHP, dan catatan. Dibuat tanpa pustaka luar (`lib/pdf.php`). Halaman Hasil juga ramah cetak (Ctrl+P).
 2. **Kriteria dapat diatur admin** (menu Kriteria) - tambah, ubah, hapus, aktif/nonaktifkan, tentukan jenis benefit/cost dan sumber nilai. Maksimal 8 dan minimal 2 kriteria aktif. Kriteria *kustom* nilainya diisi manual per prodi.
 3. **Data prodi per perguruan tinggi** - 10 PTN dan 151 PTS, 39 program, 991 penawaran prodi. Alternatif TOPSIS kini berupa "prodi X di kampus Y". Admin mengelola Kampus, Program, dan Prodi, serta dapat **impor CSV** untuk memperbarui data massal.
-4. Kriteria **Lokasi Kampus** (personal): siswa memilih provinsi dan/atau **kota/kabupaten** di Data Diri. Kota pilihan bernilai 5, provinsi yang sama 3,5 (5 bila hanya provinsi dipilih), lainnya 2.
-5. **Filter kampus di sisi siswa** - jenis PT (PTN/PTS) dan wilayah (boleh lebih dari satu). Bisa diatur di **Data Diri** atau langsung di halaman **Hasil** (panel "Saring kampus" lalu "Terapkan & hitung ulang"). Filter adalah batasan keras: prodi di luar filter tidak ikut dihitung TOPSIS. Berbeda dengan *wilayah pilihan* yang hanya menambah skor Lokasi. Jumlah prodi per opsi ditampilkan, opsi tanpa data (mis. PTS) dinonaktifkan, dan filter yang terlalu sempit (kurang dari 2 prodi) ditolak dengan pesan. Filter yang dipakai tercatat pada hasil dan PDF.
+4. Kriteria **Lokasi Kampus** (personal): siswa memilih provinsi dan/atau **kota/kabupaten** di Profil. Kota pilihan bernilai 5, provinsi yang sama 3,5 (5 bila hanya provinsi dipilih), lainnya 2.
+5. **Filter kampus di sisi siswa** - jenis PT (PTN/PTS) dan wilayah (boleh lebih dari satu). Bisa diatur di **Profil** atau langsung di halaman **Hasil** (panel "Saring kampus" lalu "Terapkan & hitung ulang"). Filter adalah batasan keras: prodi di luar filter tidak ikut dihitung TOPSIS. Berbeda dengan *wilayah pilihan* yang hanya menambah skor Lokasi. Jumlah prodi per opsi ditampilkan, opsi tanpa data (mis. PTS) dinonaktifkan, dan filter yang terlalu sempit (kurang dari 2 prodi) ditolak dengan pesan. Filter yang dipakai tercatat pada hasil dan PDF.
 
 ## Kriteria bawaan
 | Kode | Kriteria | Jenis | Sumber nilai |
@@ -68,6 +75,10 @@ Bersumber dari berkas `Data_Akreditasi_Prodi_LLDIKTI_VI.xlsx` (1.892 baris, 210 
 | C6 | Persaingan Masuk | cost | peminat per kursi SNBT |
 | C7 | Lokasi Kampus | benefit | wilayah pilihan siswa vs provinsi kampus |
 | C8 | Akreditasi | benefit | akreditasi prodi dari data LLDIKTI VI (aktif) |
+| C9 | Kecocokan Tipe Minat (RIASEC) | benefit | kecocokan kode RIASEC siswa dengan program; ada setelah Paket Passion & Bakat |
+| C10 | Kesesuaian Tuntutan Belajar | benefit | kemampuan belajar siswa vs tuntutan program; ada setelah diaktifkan di menu Kriteria |
+
+Setelah **Paket Passion & Bakat**, C4 dan C6 dinonaktifkan (bukan dihapus). Kode C9 dan C10 hanya contoh: kriteria baru memakai nomor kosong berikutnya. Batas kriteria aktif tetap 8; analisis menolak dihitung bila lebih.
 
 ## Soal data: apa yang resmi dan apa yang bukan
 - **Resmi (label "Resmi")**: daya tampung dan jumlah peminat SNBT dari SNPMB (snpmb.bppp.kemdikbud.go.id) untuk **20 prodi** (UGM, UI, ITS, UNAIR), diambil dari publikasi Ruangguru, Tirto, dan detik, Desember 2026. Periode tiap baris tercatat pada kolom `periode` (sebagian SNBT 2026 dengan peminat 2025, sebagian SNBT 2025).
@@ -83,16 +94,21 @@ Karena data pembeda antarkampus masih terbatas, prodi sejenis di provinsi yang s
 ## Struktur folder
 ```
 spk-prodi/
-  config.php, lib/ahp.php, lib/topsis.php, lib/analisis.php, lib/pdf.php, lib/riasec.php
-  partials/ (header, footer, filter_kampus, langkah, realita)   assets/ (css, js)   database/ (spk_prodi.sql, migrasi-*.sql)
-  siswa/umum : index login register logout dashboard riasec profil ahp hasil hasil_pdf metode
-  admin      : admin kriteria pt program prodi verifikasi impor siswa
+  config.php, config.local.php (tidak ikut Git; contoh: config.local.php.contoh), .htaccess
+  lib/        ahp topsis analisis risiko riasec bakat karier banding belajar skala keamanan kriteria_bakat pdf ringkasan_ai
+  partials/   header footer langkah filter_kampus realita risiko karier ringkasan_ai
+  assets/     css (app, tema, baru), js (app.js)
+  database/   spk_prodi.sql, migrasi-*.sql, tambah-pts-lldikti6.sql
+  verifikasi/ alat Python pencocokan PDDikti (tidak diakses lewat web)
+  siswa/umum  : index login register logout dashboard (pengarah langkah) profil riasec belajar ahp hasil hasil_pdf
+                bandingkan bandingkan_pdf bakat karier_jalur metode
+  admin       : admin kriteria skala tuntutan pt program prodi karier verifikasi impor siswa pengguna
 ```
 
 ## Perbaikan v2.2.1
 - **Impor CSV tidak lagi menghapus data**: sel kosong mempertahankan nilai yang sudah ada (sebelumnya mengimpor hanya peminat/daya tampung ikut mengosongkan akreditasi, SK, dan biaya).
 - **Keluar (logout)** kini lewat POST dengan token CSRF (tidak bisa dipicu dari tautan situs lain).
-- **Login** dibatasi 5 percobaan gagal per sesi lalu ditahan 5 menit. Ini hanya pengaman dasar karena dihitung per sesi browser; untuk produksi gunakan pembatasan per akun/IP di server.
+- **Login** dibatasi dua lapis: per sesi (5 gagal, ditahan 5 menit) dan per IP/akun lewat tabel `percobaan` (8 gagal per akun dan 60 per IP dalam 15 menit), sehingga tidak bisa diakali dengan membuang cookie.
 - **Cookie sesi**: HttpOnly, strict mode, SameSite=Lax (PHP 7.3+), Secure bila memakai HTTPS.
 - **Zona waktu** PHP dan sesi MySQL diseragamkan ke WIB (Asia/Jakarta), sehingga pengecekan SK kedaluwarsa (PHP) dan antrean verifikasi (`curdate()` MySQL) memakai tanggal yang sama.
 - **Strip profil di Hasil** memakai rentang nilai dari seluruh alternatif (disimpan sebagai `minmax` pada analisis baru), bukan hanya 150 peringkat teratas.

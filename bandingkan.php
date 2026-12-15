@@ -200,7 +200,7 @@ $qp = ''; foreach($alts as $a){ $qp .= '&amp;p[]=' . (int)$a['id']; }
 <?php if(!$rs){ ?>
 <div class="alert al-y"><?php echo is_admin() ? 'Siswa ini belum' : 'Kamu belum' ?> mengikuti tes minat RIASEC.<?php if(!is_admin()){ ?> <a href="riasec.php"><b>Ikuti tes singkat (3 menit)</b></a> agar kolom ini menunjukkan keselarasan tipe minat dengan tiap prodi.<?php } ?></div>
 <?php } else { ?>
-<p class="muted" style="margin-bottom:12px">Kode RIASEC <?php echo is_admin() ? 'siswa' : 'kamu' ?>: <b><?php echo h($rs['kode']) ?></b>. Informasi tambahan, tidak memengaruhi nilai V.</p>
+<p class="muted" style="margin-bottom:12px">Kode RIASEC <?php echo is_admin() ? 'siswa' : 'kamu' ?>: <b><?php echo h($rs['kode']) ?></b>. <?php $adaKrBakat = false; foreach($kr as $kk){ if($kk['sumber'] === 'bakat'){ $adaKrBakat = true; } } echo $adaKrBakat ? 'Kecocokan tipe minat ini juga dihitung sebagai kriteria pada nilai V.' : 'Informasi tambahan, tidak memengaruhi nilai V.'; ?></p>
 <?php } ?>
 <div class="bd-wrap">
 	<?php $tampil = array(); foreach($alts as $i => $a){ $ada = isset($rl[$a['program']]); ?>

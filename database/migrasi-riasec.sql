@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS siswa_riasec (
   FOREIGN KEY (id_user) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- Satu baris per program. nama_program dipakai halaman Hasil (realita_ambil), id_program dipakai halaman Data Diri (riasec_per_rumpun);
+-- Satu baris per program. nama_program dipakai halaman Hasil (realita_ambil), id_program dipakai halaman Profil (riasec_per_rumpun);
 -- keduanya harus merujuk program yang sama.
 CREATE TABLE IF NOT EXISTS program_realita (
   id_program INT NOT NULL PRIMARY KEY,

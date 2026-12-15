@@ -86,7 +86,7 @@ if(is_post()){
 	fclose($fh);
 	$hasil = array($ok, $gagal);
 }
-$judul = 'Impor Prodi'; $nav = 'prodi';
+$judul = 'Impor Prodi'; $nav = 'impor';
 include 'partials/header.php';
 ?>
 <div class="ph"><div><h1>Impor Data Prodi (CSV)</h1><p>Perbarui data daya tampung, peminat, akreditasi, dan biaya dari sumber resmi secara massal.</p></div>

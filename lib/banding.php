@@ -76,7 +76,12 @@ function banding_hitung($db, $row, $pilih){
 	}
 	arsort($spread);
 
-	$rk = risiko_hitung($db, (int)$row['id_user'], $alts);
+	// risiko: pakai snapshot saat analisis dibuat (sama dengan halaman Hasil dan PDF); hitung langsung hanya untuk yang belum ada di snapshot
+	$rk = array(); $belumRk = array();
+	foreach($alts as $a){
+		if(isset($det['risiko'][(int)$a['id']])){ $rk[(int)$a['id']] = $det['risiko'][(int)$a['id']]; } else { $belumRk[] = $a; }
+	}
+	if(count($belumRk)){ $rk += risiko_hitung($db, (int)$row['id_user'], $belumRk); }
 	$rs = riasec_ambil($db, (int)$row['id_user']);
 	$namaProg = array(); foreach($alts as $a){ $namaProg[] = $a['program']; }
 	$rl = realita_ambil($db, $namaProg);

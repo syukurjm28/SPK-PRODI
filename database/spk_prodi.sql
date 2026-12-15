@@ -368,7 +368,7 @@ INSERT INTO `kriteria` (`id`, `kode`, `nama`, `jenis`, `sumber`, `keterangan`, `
 (4, 'C4', 'Potensi Penghasilan', 'benefit', 'gaji', 'Kisaran penghasilan lulusan (skala 1-5, penilaian kualitatif).', 1),
 (5, 'C5', 'Biaya Kuliah', 'cost', 'biaya', 'Biaya relatif (1 murah - 5 mahal). Semakin murah semakin baik.', 1),
 (6, 'C6', 'Persaingan Masuk', 'cost', 'persaingan', 'Peminat per kursi (SNBT). Semakin longgar semakin baik.', 1),
-(7, 'C7', 'Lokasi Kampus', 'benefit', 'lokasi', 'Kedekatan kampus dengan wilayah kuliah pilihanmu (dari isian Data Diri).', 1),
+(7, 'C7', 'Lokasi Kampus', 'benefit', 'lokasi', 'Kedekatan kampus dengan wilayah kuliah pilihanmu (dari isian Profil).', 1),
 (8, 'C8', 'Akreditasi', 'benefit', 'akreditasi', 'Akreditasi prodi (BAN-PT/LAM): Unggul/A=5, Baik Sekali/B=4, Baik/C dan terakreditasi tanpa peringkat=3, belum terakreditasi=2. SK kedaluwarsa dianggap belum diketahui.', 1);
 
 -- --------------------------------------------------------

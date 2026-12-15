@@ -27,7 +27,7 @@ if($u && $u['role'] === 'admin'){
 </head>
 <body<?php echo is_admin() ? ' class="admin-page"' : '' ?>>
 <header class="top">
-	<div class="bar">
+	<div class="top-in">
 		<a class="brand" href="<?php echo $u ? home_url() : 'index.php' ?>">
 			<span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5L2 9z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v6"/></svg></span>
 			<span><?php echo APP_NAME ?></span>

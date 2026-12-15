@@ -45,7 +45,7 @@ include 'partials/header.php';
 <div class="grid g2 feats">
 	<div class="card feat"><span class="fi"><?php echo ico('trophy') ?></span><div><h3>Karier: peta jalur bercabang</h3><p class="muted">Tiap prodi dipetakan ke jalur kerja langsung, lanjut studi, atau wirausaha, dengan perkiraan peran dan penghasilan tiap tahap.</p></div></div>
 	<div class="card feat"><span class="fi"><?php echo ico('user') ?></span><div><h3>Cocok Bakat</h3><p class="muted">Lihat prodi yang paling sejalan dengan profil RIASEC-mu, dan tandai yang juga masuk 10 besar analisis.</p></div></div>
-	<div class="card feat"><span class="fi"><?php echo ico('scale') ?></span><div><h3>Bandingkan prodi</h3><p class="muted">Pilih 2 sampai 4 prodi dari hasilmu, lalu bandingkan nilai V, akreditasi, kriteria, dan jalur kariernya berdampingan.</p></div></div>
+	<div class="card feat"><span class="fi"><?php echo ico('scale') ?></span><div><h3>Bandingkan prodi</h3><p class="muted">Pilih 2 sampai 3 prodi dari hasilmu, lalu bandingkan nilai V, akreditasi, kriteria, dan jalur kariernya berdampingan.</p></div></div>
 	<div class="card feat"><span class="fi"><?php echo ico('book') ?></span><div><h3>Ringkasan untuk kamu</h3><p class="muted">Penjelasan singkat hasil dalam bahasa sederhana. Dibuat dengan bantuan AI bila tersedia; jika tidak, disusun otomatis dari data hasil.</p></div></div>
 </div>
 <p class="muted note-sm">Fitur pendukung hanya memberi informasi tambahan dan tersedia setelah kamu masuk. Peringkat TOPSIS ditentukan oleh prioritas dan kriteria saja.</p>
