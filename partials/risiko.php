@@ -12,15 +12,6 @@ if(count($rk)){
 		'realistis' => array('Pilihan realistis', 'Cocok dengan profilmu dan peluangnya wajar.'),
 		'cadangan' => array('Pilihan cadangan', 'Seleksi lebih longgar atau lewat jalur kampus. Tetap prodi yang kamu mau.'));
 ?>
-<style>
-.rk-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:16px}
-.rk-card{background:#fff;border:1px solid #e3e6ef;border-radius:14px;padding:18px}
-.rk-card small{font-weight:800;color:#68708f;text-transform:uppercase;letter-spacing:.04em}
-.rk-card h3{margin:6px 0 2px;font-size:16px}
-.rk-fl{margin:8px 0 0;padding:0;list-style:none}
-.rk-fl li{font-size:13.5px;line-height:1.5;padding:6px 10px;border-radius:8px;margin-top:6px}
-.rk-fl li.s2{background:#fdecee;color:#a3283a}.rk-fl li.s1{background:#fff7e6;color:#8a5d06}.rk-fl li.p{background:#e6f6f1;color:#0b6b54}
-</style>
 <h2 style="font-size:18px;margin:30px 0 4px">Cek risiko salah jurusan</h2>
 <p class="muted" style="margin-bottom:12px">Peringkat V menjawab &ldquo;mana yang paling cocok&rdquo;. Bagian ini menjawab &ldquo;apa yang bisa salah&rdquo; dan &ldquo;bagaimana menyusun pilihan&rdquo;. Ini peringatan dini berdasarkan nilai, minat, keketatan, dan akreditasi, <b>bukan prediksi lolos seleksi</b>, dan tidak memengaruhi nilai V.</p>
 

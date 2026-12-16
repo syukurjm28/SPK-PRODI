@@ -97,7 +97,7 @@ spk-prodi/
   config.php, config.local.php (tidak ikut Git; contoh: config.local.php.contoh), .htaccess
   lib/        ahp topsis analisis risiko riasec bakat karier banding belajar skala keamanan kriteria_bakat pdf ringkasan_ai
   partials/   header footer langkah filter_kampus realita risiko karier ringkasan_ai
-  assets/     css (app, tema, baru), js (app.js)
+  assets/     css/app.css (satu-satunya stylesheet; tambahkan gaya baru di bagian paling bawah), js/app.js
   database/   spk_prodi.sql, migrasi-*.sql, tambah-pts-lldikti6.sql
   verifikasi/ alat Python pencocokan PDDikti (tidak diakses lewat web)
   siswa/umum  : index login register logout dashboard (pengarah langkah) profil riasec belajar ahp hasil hasil_pdf
@@ -143,3 +143,4 @@ spk-prodi/
 - **Patokan Skala** (menu Data): teks arti skor 1-5 untuk C3 Prospek Kerja, C4 Potensi Penghasilan, dan C5 Biaya Kuliah disimpan di tabel `skala_kriteria` (dibuat otomatis; lihat `database/migrasi-skala.sql`). Admin bisa memperbaruinya kapan saja. Teks tampil sebagai petunjuk di form Program/Prodi dan di halaman Metode, dan tidak mengubah nilai yang sudah tersimpan.
 - **Paket Passion & Bakat** (menu Kriteria > Terapkan paket, atau `database/migrasi-kriteria-bakat.sql`): menonaktifkan Persaingan Masuk dan Potensi Penghasilan, lalu mengaktifkan kriteria *Kecocokan Tipe Minat (RIASEC)* (sumber `bakat`, skala 1-5 dari kongruensi Holland antara kode RIASEC siswa dan program). Selama kriteria ini aktif, tes minat RIASEC wajib dan masuk ke langkah Profil. Persaingan tetap dipakai sebagai kartu risiko di halaman Hasil. Siswa perlu menyimpan ulang Prioritas setelah paket diterapkan; analisis lama tetap tersimpan.
 - **Kesesuaian Tuntutan Belajar** (menu Kriteria > Aktifkan kriteria): kriteria sumber `tuntutan` yang membandingkan kemampuan belajar siswa (tes 16 pernyataan: hitungan, hafalan, praktik, kreativitas; halaman `belajar.php`) dengan tuntutan tiap program (menu Data > Tuntutan Belajar, patokan di Patokan Skala). Tabel `siswa_belajar` dan `program_tuntutan` dibuat otomatis (lihat `database/migrasi-tuntutan.sql`). Selama kriteria aktif, tes wajib diikuti. Nilai tuntutan bawaan adalah penilaian awal perancang dan perlu ditinjau admin.
+- **Satu stylesheet:** seluruh gaya ada di `assets/css/app.css` (dulu app.css + tema.css + baru.css dan blok `<style>` di beberapa halaman). Jangan menambah blok `<style>` atau berkas CSS baru. `header.php` dan `footer.php` menambahkan `?v=<waktu ubah berkas>` pada CSS dan JS, jadi perubahan langsung terbaca peramban tanpa Ctrl+F5.

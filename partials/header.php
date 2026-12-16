@@ -21,9 +21,7 @@ if($u && $u['role'] === 'admin'){
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title><?php echo h($judul) ?> | <?php echo APP_NAME ?></title>
 	<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-	<link href="assets/css/app.css" rel="stylesheet">
-	<link href="assets/css/tema.css" rel="stylesheet">
-	<link href="assets/css/baru.css" rel="stylesheet">
+	<link href="assets/css/app.css?v=<?php echo (int)@filemtime(__DIR__ . '/../assets/css/app.css') ?>" rel="stylesheet">
 </head>
 <body<?php echo is_admin() ? ' class="admin-page"' : '' ?>>
 <header class="top">

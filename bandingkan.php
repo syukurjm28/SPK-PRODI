@@ -79,24 +79,6 @@ $rk_lb = array('aman' => array('Risiko rendah', 'b-top'), 'pertimbangkan' => arr
 $rk_kt = array('sangat' => 'Sangat ketat', 'ketat' => 'Ketat', 'sedang' => 'Sedang', 'longgar' => 'Longgar', 'pts' => 'PTS, tanpa data SNBT');
 $qp = ''; foreach($alts as $a){ $qp .= '&amp;p[]=' . (int)$a['id']; }
 ?>
-<style>
-.bd-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-bottom:16px}
-.bd-card{background:#fff;border:1px solid #e3e6ef;border-radius:14px;padding:18px}
-.bd-card small{font-weight:800;color:#68708f;text-transform:uppercase;letter-spacing:.04em}
-.bd-card h3{margin:6px 0 2px;font-size:16px}
-.bd-v{font-size:26px;font-weight:800;margin:8px 0 4px}
-.bd-win{background:#e6f6f1}
-.bd-bar{display:block;height:6px;border-radius:4px;background:#eceff7;margin-top:6px;overflow:hidden}
-.bd-bar i{display:block;height:100%;background:#4a5ad8}
-.bd-sum{background:#f4f6ff;border:1px solid #d4d9f5;color:#2f3ca3;border-radius:14px;padding:16px 18px;margin-bottom:16px;line-height:1.6}
-.bd-sum ul{margin:6px 0 0;padding-left:18px}
-.rk-fl{margin:8px 0 0;padding:0;list-style:none}
-.rk-fl li{font-size:13.5px;line-height:1.5;padding:6px 10px;border-radius:8px;margin-top:6px}
-.rk-fl li.s2{background:#fdecee;color:#a3283a}.rk-fl li.s1{background:#fff7e6;color:#8a5d06}.rk-fl li.p{background:#e6f6f1;color:#0b6b54}
-.rl-b{margin-top:10px}.rl-b b{font-size:12px;text-transform:uppercase;letter-spacing:.04em}
-.rl-b p{margin:3px 0 0;font-size:14px;line-height:1.5}
-@media print{.act,.burger{display:none}}
-</style>
 
 <div class="ph">
 	<div>
