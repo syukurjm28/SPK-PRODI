@@ -41,9 +41,12 @@ function topsis_hitung($alts, $kriteria, $bobot){
 		$alts[$i]['v']     = ($dp + $dm) > 0 ? $dm / ($dp + $dm) : 0.0;
 	}
 	// 7. urutkan
+	// Seri (V sama sampai 12 desimal) diurutkan menurut id agar hasil deterministik di semua versi PHP
+	// (usort baru stabil sejak PHP 8.0; tanpa pembeda ini, urutan alternatif seri bisa berubah antar-lingkungan).
 	usort($alts, function($a, $b){
-		if($a['v'] == $b['v']){ return 0; }
-		return ($a['v'] < $b['v']) ? 1 : -1;
+		$va = round($a['v'], 12); $vb = round($b['v'], 12);
+		if($va != $vb){ return ($va < $vb) ? 1 : -1; }
+		return ($a['id'] < $b['id']) ? -1 : (($a['id'] > $b['id']) ? 1 : 0);
 	});
 	foreach($alts as $i => $a){ $alts[$i]['rank'] = $i + 1; }
 
@@ -108,6 +111,7 @@ function topsis_kepekaan_bobot($alts, $kriteria, $bobot, $iter = 200, $delta = 0
 		$batas = $urut[$topK - 1] - 1e-9;
 		for($i = 0; $i < $n; $i++){ if($V[$i] >= $batas){ $hit[$i]++; } }
 	}
+	mt_srand();   // kembalikan pembangkit acak PHP ke benih acak; mt_srand($seed) di atas bersifat global (memengaruhi mt_rand/rand/shuffle sesudahnya)
 	$out = array();
 	for($i = 0; $i < $n; $i++){ $out[$ids[$i]] = $hit[$i] / $iter; }
 	return $out;

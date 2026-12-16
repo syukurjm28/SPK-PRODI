@@ -49,7 +49,8 @@ function status_siswa($db, $uid){
 	if($wajibRiasec && !$riasecOk){ $tesBerikut = 'riasec.php'; } else if($wajibBelajar && !$belajarOk){ $tesBerikut = 'belajar.php'; }
 	$q = $db->prepare("select count(*) from siswa_nilai where id_user=?"); $q->execute(array($uid)); $nilai = (int)$q->fetchColumn();
 	$q = $db->prepare("select count(*) from siswa_minat where id_user=?"); $q->execute(array($uid)); $minat = (int)$q->fetchColumn();
-	$q = $db->prepare("select count(*) from ahp_banding b
+	// pasangan dihitung berbeda-beda (tanpa memedulikan urutan) agar baris ganda tidak menutupi pasangan yang belum diisi
+	$q = $db->prepare("select count(distinct least(b.id_k1, b.id_k2), greatest(b.id_k1, b.id_k2)) from ahp_banding b
 		join kriteria k1 on k1.id=b.id_k1 and k1.aktif=1
 		join kriteria k2 on k2.id=b.id_k2 and k2.aktif=1 where b.id_user=?");
 	$q->execute(array($uid)); $ahp = (int)$q->fetchColumn();
@@ -94,8 +95,9 @@ function simpan_filter($db, $uid, $jenis, $prov){
 		->execute(array($jenis === '' ? null : $jenis, count($ok) ? implode('|', $ok) : null, $uid));
 }
 
-// Akreditasi -> skor 2..5. Null bila kosong, tidak dikenali, atau SK sudah kedaluwarsa (status belum diketahui).
-//  Unggul/A = 5, Baik Sekali/B = 4, Baik/C dan "terakreditasi" tanpa peringkat = 3, belum terakreditasi = 2
+// Akreditasi -> skor 1..5. Null bila kosong, tidak dikenali, atau SK sudah kedaluwarsa (status belum diketahui).
+//  Unggul/A = 5, Baik Sekali/B = 4, Baik/C dan "terakreditasi" tanpa peringkat = 3,
+//  Terakreditasi Pertama/Sementara = 2, belum terakreditasi = 1
 function akreditasi_kedaluwarsa($kadaluarsa){
 	return $kadaluarsa !== null && $kadaluarsa !== '' && $kadaluarsa < date('Y-m-d');
 }
@@ -103,7 +105,7 @@ function nilai_akreditasi($s, $kadaluarsa = null){
 	$s = strtolower(trim((string)$s));
 	if($s === '' || akreditasi_kedaluwarsa($kadaluarsa)){ return null; }
 	$map = array('unggul' => 5, 'terakreditasi unggul' => 5, 'a' => 5, 'baik sekali' => 4, 'b' => 4, 'baik' => 3, 'c' => 3,
-		'terakreditasi' => 3, 'terakreditasi pertama' => 3, 'terakreditasi sementara' => 3, 'belum terakreditasi' => 2);
+		'terakreditasi' => 3, 'terakreditasi pertama' => 2, 'terakreditasi sementara' => 2, 'belum terakreditasi' => 1);
 	return isset($map[$s]) ? (float)$map[$s] : null;
 }
 // Skor lokasi (1-5): kota/kabupaten pilihan siswa = 5; provinsi yang sama = 5 (bila hanya provinsi dipilih) atau 3.5 (bila kota juga dipilih); lainnya = 2.
@@ -149,11 +151,10 @@ function matriks_keputusan($db, $uid, $kr){
 				foreach($db->query("select id_program, riasec from program_realita")->fetchAll() as $rb){
 					$bakatProg[(int)$rb['id_program']] = 1 + 4 * riasec_kecocokan($rsB['skor'], $rb['riasec']);
 				}
-			} catch(Exception $e){}
+			} catch(Exception $e){ error_log('analisis: gagal membaca program_realita (sudah menjalankan database/migrasi-riasec.sql?): ' . $e->getMessage()); }
 		}
 		if(count($bakatProg)){
-			$bv = array_values($bakatProg); sort($bv); $bc = count($bv);
-			$medBakat = ($bc % 2) ? $bv[(int)(($bc - 1) / 2)] : ($bv[$bc / 2 - 1] + $bv[$bc / 2]) / 2;
+			$medBakat = kuartil(array_values($bakatProg), 0.5);
 		}
 	}
 	// Kriteria 'tuntutan': kesesuaian kemampuan belajar siswa (tes) dengan tuntutan tiap program (program_tuntutan, diisi admin),
@@ -166,8 +167,7 @@ function matriks_keputusan($db, $uid, $kr){
 			foreach(belajar_program_tuntutan($db) as $pgT => $ptT){ $tuntProg[$pgT] = 1 + 4 * belajar_kesesuaian($sB['skor'], $ptT); }
 		}
 		if(count($tuntProg)){
-			$tv = array_values($tuntProg); sort($tv); $tc = count($tv);
-			$medTunt = ($tc % 2) ? $tv[(int)(($tc - 1) / 2)] : ($tv[$tc / 2 - 1] + $tv[$tc / 2]) / 2;
+			$medTunt = kuartil(array_values($tuntProg), 0.5);
 		}
 	}
 	$rata = count($nilai) ? array_sum($nilai) / count($nilai) : 0;
@@ -193,10 +193,7 @@ function matriks_keputusan($db, $uid, $kr){
 	foreach($rows as $p){
 		if($p['peminat'] > 0 && $p['daya_tampung'] > 0){ $rasio[$p['id_program']][] = $p['peminat'] / $p['daya_tampung']; }
 	}
-	foreach($rasio as $pg => $v){
-		sort($v); $c = count($v);
-		$med[$pg] = ($c % 2) ? $v[(int)(($c - 1) / 2)] : ($v[$c / 2 - 1] + $v[$c / 2]) / 2;
-	}
+	foreach($rasio as $pg => $v){ $med[$pg] = kuartil($v, 0.5); }
 
 	// median seluruh rasio resmi (nilai netral untuk PTS yang tidak mengikuti SNBT) dan median akreditasi yang diketahui;
 	// keduanya dihitung dari seluruh data sebelum filter agar stabil
@@ -396,8 +393,9 @@ function jalankan_analisis($db, $uid){
 	$risiko = risiko_hitung($db, $uid, array_slice($t['data'], 0, 25));
 	$detail = array('kriteria' => $kr, 'bobot' => $bobot, 'ahp' => $ahp, 'topsis' => $t, 'minmax' => $minmax, 'estimasi' => $estimasi, 'kepekaan' => $kepekaan, 'risiko' => $risiko,
 		'filter' => array('jenis' => $flt['jenis'], 'prov' => $flt['prov'], 'total' => $total, 'sesudah' => count($alts)));
-	$json = json_encode($detail);
-	if($json === false && isset($detail['risiko'])){ unset($detail['risiko']); $json = json_encode($detail); }   // snapshot risiko opsional; hasil tetap tersimpan tanpa itu
+	$jf = defined('JSON_INVALID_UTF8_SUBSTITUTE') ? JSON_INVALID_UTF8_SUBSTITUTE : 0;   // PHP 7.2+: karakter tidak valid diganti, bukan membatalkan penyimpanan
+	$json = json_encode($detail, $jf);
+	if($json === false && isset($detail['risiko'])){ unset($detail['risiko']); $json = json_encode($detail, $jf); }   // snapshot risiko opsional; hasil tetap tersimpan tanpa itu
 	if($json === false){ return 'Gagal menyimpan hasil (data tidak valid).'; }
 	$top = $t['data'][0]['nama'] . ' - ' . $t['data'][0]['pt'];
 	$ins = $db->prepare("insert into analisis (id_user, cr, konsisten, top_prodi, detail) values (?,?,?,?,?)");
