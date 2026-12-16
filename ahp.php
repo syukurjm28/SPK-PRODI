@@ -29,22 +29,13 @@ if(is_post()){
 	} else {
 		$in = isset($_POST['s']) && is_array($_POST['s']) ? $_POST['s'] : array();
 	}
-	// hapus lalu simpan dalam satu transaksi agar gangguan di tengah jalan tidak meninggalkan perbandingan yang separuh
-	try {
-		$db->beginTransaction();
-		$del = $db->prepare("delete from ahp_banding where id_user=?"); $del->execute(array($uid));
-		$ins = $db->prepare("insert into ahp_banding (id_user,id_k1,id_k2,skala) values (?,?,?,?)");
-		foreach($pairs as $p){
-			$key = $kr[$p[0]]['id'] . '-' . $kr[$p[1]]['id'];
-			$v = isset($in[$key]) ? (int)$in[$key] : 0;
-			$v = max(-8, min(8, $v));
-			$ins->execute(array($uid, $kr[$p[0]]['id'], $kr[$p[1]]['id'], $v));
-		}
-		$db->commit();
-	} catch(Exception $e){
-		if($db->inTransaction()){ $db->rollBack(); }
-		error_log('ahp: gagal menyimpan perbandingan: ' . $e->getMessage());
-		flash('Prioritas gagal disimpan. Coba lagi.', 'err'); redirect('ahp.php');
+	$del = $db->prepare("delete from ahp_banding where id_user=?"); $del->execute(array($uid));
+	$ins = $db->prepare("insert into ahp_banding (id_user,id_k1,id_k2,skala) values (?,?,?,?)");
+	foreach($pairs as $p){
+		$key = $kr[$p[0]]['id'] . '-' . $kr[$p[1]]['id'];
+		$v = isset($in[$key]) ? (int)$in[$key] : 0;
+		$v = max(-8, min(8, $v));
+		$ins->execute(array($uid, $kr[$p[0]]['id'], $kr[$p[1]]['id'], $v));
 	}
 	$st = status_siswa($db, $uid);
 	if(!$st['profil']){ flash('Prioritas tersimpan. Lengkapi Profil' . ($st['data_diri'] ? ' (tes yang diwajibkan)' : '') . ' agar hasil bisa dihitung.', 'warn'); redirect(($st['data_diri'] && $st['tes_berikut']) ? $st['tes_berikut'] : 'profil.php'); }
@@ -84,9 +75,6 @@ include 'partials/header.php';
 	<p><?php echo $mode === 'cepat' ? 'Pilih gaya cepat, lalu sesuaikan. Geser ke kanan bila kriteria itu makin penting bagimu.' : 'Geser slider ke sisi kriteria yang menurutmu lebih penting saat memilih prodi. Di tengah berarti sama penting.' ?></p></div>
 	<div class="act"><?php if($mode === 'cepat'){ ?><a class="btn" href="ahp.php?mode=lanjutan">Mode Lanjutan</a><?php } else { ?><a class="btn" href="ahp.php">Kembali ke mode cepat</a><?php } ?></div></div>
 <?php $langkah_aktif = 'ahp'; include 'partials/langkah.php'; ?>
-<?php if(lokasi_tanpa_preferensi($db, $uid, $kr)){ ?>
-<div class="alert al-y"><b>Wilayah kuliah belum dipilih.</b> Kriteria Lokasi Kampus baru berpengaruh bila kamu memilih wilayah atau kota di <a href="profil.php">Data Diri</a>. Sebelum itu, semua kampus dinilai sama pada Lokasi, berapa pun bobot yang kamu beri.</div>
-<?php } ?>
 
 <?php if($mode === 'cepat'){ ?>
 <form method="post" id="cepatForm">
@@ -161,7 +149,7 @@ include 'partials/header.php';
 })();
 </script>
 <?php } else { ?>
-<script>window.KRI = <?php echo json_encode($kriJs, JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
+<script>window.KRI = <?php echo json_encode($kriJs) ?>;</script>
 <form method="post" id="ahpForm">
 <?php echo csrf_field() ?>
 <div class="ahp-layout">
